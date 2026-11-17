@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cotizador D’Fiesta | Fase 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <style>
+    :root { --ink:#2a2530; --muted:#7b7584; --line:#e6e2ea; --accent:#6b3f5e; --soft:#f6f0f4; }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; background: #ffffff; color: var(--ink); }
+    body { font-family: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; padding: 2.5rem 1.25rem 9rem; }
+    h1, h2, h3 { font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif; font-weight: 600; margin: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; }
+    h3 { font-size: 1.4rem; margin: 2.25rem 0 .25rem; }
+    .app { max-width: 62rem; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; align-items: start; }
+    .lead { color: var(--muted); margin: .4rem 0 2rem; }
+
+    /* Formulario superior */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid .wide { grid-column: 1 / -1; }
+    label.f { display: block; margin-bottom: .35rem; font-size: .92rem; color: var(--muted); }
+    input[type="text"], input[type="tel"], input[type="date"], input[type="number"], input[type="search"], select, textarea {
+      width: 100%; font: inherit; color: var(--ink); background: #fff; padding: .7rem 1rem;
+      border: 1px solid var(--line); border-radius: .75rem; color-scheme: light; transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--soft); }
+
+    /* Interruptor de paquete completo */
+    .switch { display: flex; align-items: center; gap: .9rem; cursor: pointer; margin: 2rem 0 0; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 1rem; }
+    .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .track { position: relative; flex: none; width: 2.8rem; height: 1.6rem; border-radius: 999px; background: #d8d1dc; transition: background-color .2s; }
+    .track::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: #fff; transition: transform .2s; }
+    .switch input:checked + .track { background: var(--accent); }
+    .switch input:checked + .track::after { transform: translateX(1.2rem); }
+    .switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .switch input:disabled + .track { opacity: .4; }
+    .switch strong { display: block; font-weight: 500; }
+    .switch small { color: var(--muted); font-size: .9rem; line-height: 1.4; display: block; }
+
+    /* Ítems */
+    .item { display: flex; gap: .9rem; align-items: flex-start; padding: .85rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .item .txt { flex: 1; }
+    .item .sub { display: block; color: var(--muted); font-size: .92rem; }
+    .item .price { color: var(--muted); font-size: .92rem; text-align: right; white-space: nowrap; }
+    .item input { appearance: none; -webkit-appearance: none; flex: none; margin: .2rem 0 0; width: 1.2rem; height: 1.2rem; border: 1px solid #c9c1ce; border-radius: .3rem; background: #fff; display: grid; place-content: center; cursor: pointer; transition: background-color .2s, border-color .2s; }
+    .item input::after { content: ""; width: .3rem; height: .6rem; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); margin-top: -2px; transition: transform .15s; }
+    .item input:checked { background: var(--accent); border-color: var(--accent); }
+    .item input:checked::after { transform: rotate(45deg) scale(1); }
+    .item input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: .8rem 0 .6rem 2.1rem; border-bottom: 1px solid var(--line); transition: opacity .2s; }
+    .chips.off { opacity: .4; }
+    .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .chip label { display: inline-block; padding: .4rem 1rem; font-size: .95rem; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+    .chip label:hover { border-color: var(--accent); }
+    .chip input:checked + label { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .chip input:disabled + label { cursor: not-allowed; }
+    .soon { margin-top: 2rem; padding: 1.25rem; background: var(--soft); border-radius: 1rem; color: var(--muted); text-align: center; }
+
+    /* Panel resumen fijo */
+    .sum { position: sticky; top: 5rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: 1.25rem; background: #fff; box-shadow: 0 8px 30px rgba(42, 37, 48, .06); max-height: calc(100vh - 6.5rem); overflow: auto; }
+    .sum-pay { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+    .sum-pay h4 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 1.25rem; margin: 0 0 .6rem; }
+    .pay-plan { padding: 0 0 .5rem; border: 0; gap: .4rem; }
+    .pay-plan .chip label { padding: .3rem .8rem; font-size: .85rem; }
+    .pay-rows { margin: 0 0 .75rem; }
+    .pay-rows div { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; padding: .5rem 0; border-bottom: 1px dashed var(--line); }
+    .pay-rows dt { font-size: .95rem; }
+    .pay-rows dt small { display: block; color: var(--muted); font-size: .82rem; line-height: 1.35; }
+    .pay-rows dd { margin: 0; font-weight: 500; white-space: nowrap; }
+    .pay-rows .key dd { color: var(--accent); }
+    .sum-pay input[type="date"] { padding: .5rem .75rem; }
+    .sum-top small { color: var(--muted); letter-spacing: .08em; font-size: .8rem; }
+    .sum-top strong { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-size: 2.9rem; line-height: 1.05; color: var(--accent); }
+    .sum-body { margin: 1rem 0 0; padding-top: .75rem; border-top: 1px solid var(--line); }
+    .sum-body div { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; font-size: .95rem; }
+    .sum-body dt { color: var(--muted); }
+    .sum-body dd { margin: 0; text-align: right; font-weight: 500; }
+    .sum-note { margin: .75rem 0 0; font-size: .85rem; color: var(--muted); }
+    #s-toggle { display: none; }
+
+    .btn { font: inherit; font-weight: 500; padding: .75rem 1.25rem; border: 0; border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer; transition: opacity .2s; }
+    .btn:hover { opacity: .9; }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .btn.ghost { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+    .btn.danger { color: #9b2c2c; border-color: #9b2c2c; }
+    .sum-save { margin-top: 1rem; }
+    .sum-save .btn { width: 100%; }
+    .sum-save .btn + .btn { margin-top: .5rem; }
+    .sum-quick { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .5rem; }
+    .btn.small { padding: .5rem .4rem; font-size: .8rem; line-height: 1.25; }
+    .mini.wa { border-color: var(--accent); }
+    .h-search { max-width: 24rem; margin-bottom: 1rem; }
+    .h-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+    .fchip { font: inherit; font-size: .88rem; padding: .4rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+    .fchip:hover { border-color: var(--accent); }
+    .fchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .fchip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .fchip .n { opacity: .75; margin-left: .15rem; }
+    .legend { margin: 0 0 1rem; font-size: .82rem; color: var(--muted); line-height: 1.6; }
+    select.st { width: auto; padding: .3rem .6rem; font-size: .85rem; border-radius: 999px; }
+    .toast { position: fixed; top: 1rem; left: 50%; transform: translate(-50%, -.75rem); z-index: 50; max-width: calc(100vw - 2rem); padding: .75rem 1.25rem; border: 1px solid var(--accent); border-radius: 999px; background: #fff; color: var(--accent); font-weight: 500; box-shadow: 0 8px 30px rgba(42, 37, 48, .15); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .save-msg { margin: .5rem 0 0; font-size: .85rem; color: var(--accent); }
+
+    /* Historial */
+    .hist { margin-top: 3rem; border: 1px solid var(--line); border-radius: 1rem; padding: .25rem 1.25rem; }
+    .hist summary { cursor: pointer; padding: .9rem 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.4rem; font-weight: 600; }
+    .hist-body { padding-bottom: 1.25rem; }
+    .hist .soon { margin-top: 0; }
+    .tbl-wrap { overflow-x: auto; margin-bottom: 1rem; }
+    .tbl { width: 100%; min-width: 66rem; border-collapse: collapse; font-size: .9rem; }
+    .tbl th { text-align: left; color: var(--muted); font-weight: 500; padding: .5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .tbl td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .tbl .num { text-align: right; white-space: nowrap; }
+    .tbl .act { white-space: nowrap; }
+    .tbl .nt { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+    .tbl .det td { background: var(--soft); color: var(--muted); font-size: .88rem; }
+    .mini { font: inherit; font-size: .82rem; color: var(--accent); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: .25rem .7rem; margin-right: .25rem; cursor: pointer; }
+    .mini:hover { border-color: var(--accent); }
+    .mini.danger { color: #9b2c2c; }
+
+    /* Pestañas */
+    .tabs { position: sticky; top: 0; z-index: 30; margin: -2.5rem -1.25rem 2rem; padding: .6rem 1.25rem; background: #fff; border-bottom: 1px solid var(--line); }
+    .tabs-in { max-width: 62rem; margin: 0 auto; display: flex; gap: .5rem; }
+    .tab { font: inherit; padding: .55rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+    .tab:hover { border-color: var(--accent); }
+    .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .fade { animation: fadein .25s ease; }
+
+    /* Calendario */
+    .cal-view { max-width: 44rem; margin: 0 auto; }
+    .cal-wrap { position: relative; }
+    .cal-wrap h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.1; }
+    .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin: 1rem 0; }
+    .cal-nav .btn { padding: .4rem .85rem; }
+    .cal-title { flex: 1; text-align: center; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 1.6rem; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; }
+    .wd { text-align: center; color: var(--muted); font-size: .8rem; padding: .3rem 0; }
+    .cell { min-height: 3.6rem; padding: .35rem; border: 1px solid var(--line); border-radius: .75rem; background: #fff; font: inherit; color: var(--ink); text-align: left; display: flex; flex-direction: column; justify-content: space-between; }
+    .cell.empty { border: 0; }
+    .cell.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    button.cell { cursor: pointer; }
+    button.cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cell small { font-size: .68rem; line-height: 1.2; }
+    .cell.res { background: #fff1e0; border-color: #e8a35c; color: #8a4b0a; }
+    .cell.conf { background: #fde6e6; border-color: #d86a6a; color: #8f2a2a; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; font-size: .85rem; color: var(--muted); }
+    .dot { display: inline-block; width: .8rem; height: .8rem; margin-right: .35rem; border-radius: 50%; border: 1px solid #c9c1ce; vertical-align: -1px; }
+    .dot.res { background: #fff1e0; border-color: #e8a35c; }
+    .dot.conf { background: #fde6e6; border-color: #d86a6a; }
+    .cal-pop { position: absolute; z-index: 40; width: 16rem; transform: translateX(-50%); padding: 1rem; background: #fff; border: 1px solid var(--accent); border-radius: 1rem; box-shadow: 0 8px 30px rgba(42, 37, 48, .18); }
+    .pop-x { position: absolute; top: .4rem; right: .6rem; border: 0; background: none; font-size: 1.3rem; line-height: 1; color: var(--muted); cursor: pointer; }
+    .pop-d { padding-right: 1.5rem; margin-bottom: .3rem; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 1.15rem; color: var(--accent); }
+    .pop-ev { display: flex; flex-direction: column; padding: .45rem 0; border-top: 1px solid var(--line); font-size: .92rem; }
+    .pop-ev em { font-style: normal; font-size: .85rem; color: var(--muted); }
+    .pop-warn { margin-top: .4rem; font-size: .85rem; color: #8f2a2a; }
+    @media (max-width: 520px) { .tab { flex: 1; padding: .55rem .4rem; font-size: .9rem; } .cell { min-height: 3rem; padding: .25rem; } .cell small { display: none; } }
+
+    .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    textarea { resize: vertical; min-height: 6rem; }
+    .notes-box { margin-top: 2.5rem; }
+    .notes-box h3 { margin-top: 0; }
+    .hint { margin: .1rem 0 .6rem; font-size: .88rem; color: var(--muted); }
+    .docs { margin-top: 2.5rem; }
+    .docs h3 { margin-top: 0; }
+    .docs-btns { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+
+    /* Documentos PDF (se generan fuera de pantalla con html2pdf.js) */
+    .pdf-doc { font-family: "Jost", Arial, sans-serif; color: #2a2530; background: #fff; font-size: 13px; line-height: 1.5; }
+    .pdf-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid #6b3f5e; }
+    .pdf-brand { display: flex; align-items: center; gap: 14px; }
+    .pdf-logo { width: 58px; height: 58px; border: 2px solid #6b3f5e; border-radius: 50%; color: #6b3f5e; display: flex; align-items: center; justify-content: center; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 24px; letter-spacing: -1px; }
+    .pdf-name { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1; }
+    .pdf-tag { margin-top: 4px; color: #6b3f5e; font-size: 13px; letter-spacing: .04em; }
+    .pdf-meta { text-align: right; color: #7b7584; font-size: 11.5px; line-height: 1.45; }
+    .pdf-title { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 24px; color: #6b3f5e; line-height: 1.1; margin-bottom: 4px; }
+    .pdf-client { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 24px; margin: 20px 0 8px; padding: 14px 18px; border: 1px solid #e6e2ea; border-radius: 8px; }
+    .pdf-client > div { grid-column: span 2; }
+    .pdf-client > div.half { grid-column: span 3; }
+    .pdf-client .k { display: block; color: #7b7584; font-size: 11px; letter-spacing: .06em; }
+    .pdf-client .v { display: block; font-weight: 500; font-size: 14px; }
+    .pdf-h { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 21px; color: #6b3f5e; margin: 22px 0 4px; padding-bottom: 4px; border-bottom: 1px solid #e6e2ea; page-break-after: avoid; }
+    .pdf-item { display: flex; gap: 10px; padding: 6px 0; page-break-inside: avoid; }
+    .pdf-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #6b3f5e; margin-top: 7px; }
+    .pdf-sub { display: block; color: #7b7584; font-size: 12px; }
+    .pdf-pay > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px dashed #d9cdd5; page-break-inside: avoid; }
+    .pdf-pay small { display: block; color: #7b7584; font-size: 12px; }
+    .pdf-pay b { font-weight: 500; white-space: nowrap; }
+    .pdf-total { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 26px; padding: 18px 24px; border: 1.5px solid #6b3f5e; border-radius: 10px; background: #f6f0f4; page-break-inside: avoid; }
+    .pdf-total .lbl { font-weight: 500; font-size: 14px; letter-spacing: .12em; }
+    .pdf-total .amt { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 38px; line-height: 1; color: #6b3f5e; }
+    .pdf-note { margin-top: 14px; color: #7b7584; font-size: 11.5px; text-align: center; }
+    .ct-title { text-align: center; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 22px; color: #6b3f5e; margin: 20px 0 8px; }
+    .ct-h { font-weight: 500; color: #6b3f5e; margin: 16px 0 2px; page-break-after: avoid; }
+    .pdf-doc .ct p { margin: 5px 0; text-align: justify; page-break-inside: avoid; }
+    .ct .blank { display: inline-block; min-width: 70px; border-bottom: 1px solid #2a2530; }
+    .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 70px; page-break-inside: avoid; }
+    .sign div { border-top: 1px solid #2a2530; padding-top: 6px; text-align: center; font-size: 12px; }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sum { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; top: auto; z-index: 20; padding: .9rem 1.1rem; max-height: 70vh; overflow: auto; border-radius: 1rem; }
+      .sum-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .sum-top strong { font-size: 2.1rem; }
+      .sum-body, .sum-note, .sum-pay, .sum-quick { display: none; }
+      .sum.open .sum-body, .sum.open .sum-pay { display: block; }
+      .sum.open .sum-quick { display: grid; }
+      .sum.open .sum-note { display: block; }
+      #s-toggle { display: inline-block; font: inherit; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 999px; padding: .4rem 1rem; cursor: pointer; }
+    }
+    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .fade { animation: none; } }
+  </style>
+</head>
+<body>
+  <nav class="tabs" aria-label="Secciones">
+    <div class="tabs-in" role="tablist">
+      <button type="button" role="tab" class="tab on" id="tab-cot" aria-selected="true" aria-controls="view-cot">📊 Cotizador</button>
+      <button type="button" role="tab" class="tab" id="tab-cal" aria-selected="false" aria-controls="view-cal">📅 Calendario de Eventos</button>
+    </div>
+  </nav>
+
+  <div class="app" id="view-cot" role="tabpanel">
+    <main>
+      <div class="top-row">
+        <div>
+          <h1>Cotizador D’Fiesta</h1>
+          <p class="lead">Herramienta interna de cotización, Fase 10.</p>
+        </div>
+        <button type="button" class="btn" id="new-quote">➕ Nueva Cotización</button>
+      </div>
+
+      <section class="grid" aria-label="Datos del contratante y del evento">
+        <div class="wide"><label class="f" for="name">Nombre del contratante</label><input type="text" id="name" maxlength="80" placeholder="Nombre completo" autocomplete="off"></div>
+        <div><label class="f" for="phone">Número de teléfono</label><input type="tel" id="phone" maxlength="20" inputmode="tel" placeholder="Ej. 987 654 321" autocomplete="off"></div>
+        <div><label class="f" for="date">Fecha del evento</label><input type="date" id="date"></div>
+        <div><label class="f" for="event">Tipo de evento</label><select id="event"></select></div>
+        <div><label class="f" for="guests">Cantidad de invitados</label><input type="number" id="guests" value="100" min="1" max="2000" step="10" inputmode="numeric"></div>
+        <div class="wide"><label class="f" for="district">Ubicación / distrito del evento</label><select id="district"></select></div>
+        <div class="wide" id="freight-wrap" hidden><label class="f" for="freight">Costo de flete / movilidad (S/)</label><input type="number" id="freight" value="0" min="0" step="10" inputmode="numeric"></div>
+        <div class="wide"><label class="f" for="co-phone">Teléfono de D’Fiesta (membrete y contrato)</label><input type="tel" id="co-phone" maxlength="20" inputmode="tel" placeholder="Ej. 999 888 777" autocomplete="off"></div>
+        <div class="wide" id="other-wrap" hidden><label class="f" for="other">Escribe tu tipo de evento</label><input type="text" id="other" maxlength="60" placeholder="Por ejemplo: aniversario, graduación" autocomplete="off"></div>
+      </section>
+
+      <label class="switch">
+        <input type="checkbox" id="pkg" role="switch" checked>
+        <span class="track" aria-hidden="true"></span>
+        <span><strong>Paquete Completo</strong><small id="pkg-hint"></small></span>
+      </label>
+
+      <p class="soon" id="soon" hidden>El detalle de este evento se agregará en la siguiente fase. Por ahora el cálculo de mesas, mozos y buffet se muestra en el panel.</p>
+      <section id="boda" hidden aria-label="Servicios de la boda"></section>
+
+      <section class="notes-box" aria-label="Notas internas">
+        <h3>Notas Internas / Observaciones del Cliente</h3>
+        <p class="hint">Uso exclusivo interno: estas notas no aparecen en el PDF ni en el texto para WhatsApp.</p>
+        <textarea id="notes" rows="4" maxlength="1000" placeholder="Ej. prefiere decoración en dorado, pedidos especiales, observaciones…"></textarea>
+      </section>
+
+      <section class="docs" aria-label="Documentos para el cliente">
+        <h3>Documentos para el cliente</h3>
+        <div class="docs-btns">
+          <button type="button" class="btn" id="btn-proforma">📄 Descargar Proforma en PDF</button>
+          <button type="button" class="btn ghost" id="btn-contrato">📜 Generar Contrato Digital (PDF)</button>
+          <button type="button" class="btn ghost" id="btn-wa">📲 Enviar Proforma por WhatsApp</button>
+        </div>
+        <p class="save-msg" id="doc-msg" aria-live="polite"></p>
+      </section>
+
+      <details class="hist" id="hist">
+        <summary>Historial de cotizaciones (<span id="h-count">0</span>)</summary>
+        <div class="hist-body">
+          <p class="soon" id="h-empty">Aún no hay cotizaciones guardadas.</p>
+          <div class="h-search" id="h-searchbox" hidden>
+            <label class="f" for="h-search">Buscar por nombre o teléfono</label>
+            <input type="search" id="h-search" placeholder="Escribe un nombre o número" autocomplete="off">
+          </div>
+          <div class="h-filters" id="h-filters" role="group" aria-label="Filtrar por estatus" hidden>
+            <button type="button" class="fchip" data-f="all" aria-pressed="true">Todos <span class="n"></span></button>
+            <button type="button" class="fchip" data-f="cotizado" aria-pressed="false">🟡 Cotizados <span class="n"></span></button>
+            <button type="button" class="fchip" data-f="reservado" aria-pressed="false">🟢 Reservados <span class="n"></span></button>
+            <button type="button" class="fchip" data-f="confirmado" aria-pressed="false">🔵 Confirmados / 50% <span class="n"></span></button>
+            <button type="button" class="fchip" data-f="realizado" aria-pressed="false">🟣 Realizados <span class="n"></span></button>
+          </div>
+          <p class="soon" id="h-none" hidden>Ninguna cotización coincide con la búsqueda.</p>
+          <div class="tbl-wrap" id="h-wrap" hidden>
+            <table class="tbl">
+              <thead><tr><th>Creada</th><th>Contratante</th><th>Teléfono</th><th>Evento</th><th>Fecha del evento</th><th class="num">Invitados</th><th class="num">Total</th><th>Estatus</th><th>Notas</th><th>Acciones</th></tr></thead>
+              <tbody id="h-body"></tbody>
+            </table>
+          </div>
+          <p class="legend" id="h-legend" hidden>🟡 Cotizado (por confirmar). 🟢 Reservado (1er adelanto de S/ 500 abonado). 🔵 Confirmado 50% (2do adelanto abonado 15 días antes). 🟣 Realizado (evento finalizado y cancelado al 100%). 🔴 Cancelado.</p>
+          <button type="button" class="btn ghost danger" id="h-clear" hidden>Limpiar Historial</button>
+        </div>
+      </details>
+    </main>
+
+    <aside class="sum" id="sum" aria-live="polite">
+      <div class="sum-top">
+        <div><small>PRECIO TOTAL FINAL</small><strong id="s-total">—</strong></div>
+        <button type="button" id="s-toggle">Ver detalle</button>
+      </div>
+      <div class="sum-pay" id="pay" hidden>
+        <h4>Formas de pago y adelantos</h4>
+        <dl class="pay-rows" id="pay-rows"></dl>
+        <p class="sum-note" id="due-hint"></p>
+      </div>
+      <div class="sum-save">
+        <button type="button" class="btn" id="save">💾 Guardar Cotización en Historial</button>
+        <button type="button" class="btn ghost" id="copy-wa">📋 Copiar Resumen para WhatsApp</button>
+        <div class="sum-quick">
+          <button type="button" class="btn ghost small" id="copy-loc">📍 Copiar Ubicación</button>
+          <button type="button" class="btn ghost small" id="copy-social">📱 Copiar Redes (TikTok/FB)</button>
+        </div>
+        <p class="save-msg" id="save-msg" aria-live="polite"></p>
+      </div>
+      <dl class="sum-body">
+        <div><dt>Evento</dt><dd id="s-event"></dd></div>
+        <div><dt>Invitados</dt><dd id="s-guests"></dd></div>
+        <div><dt>Mesas (1 por 10)</dt><dd id="s-tables"></dd></div>
+        <div><dt>Mozos</dt><dd id="s-waiters"></dd></div>
+        <div><dt>Buffet</dt><dd id="s-buffet"></dd></div>
+        <div><dt>Movilidad</dt><dd id="s-move"></dd></div>
+        <div id="adj-row"><dt>Ajuste de paquete</dt><dd id="s-adj"></dd></div>
+        <div><dt>Modalidad</dt><dd id="s-mode"></dd></div>
+      </dl>
+      <p class="sum-note" id="s-note"></p>
+    </aside>
+  </div>
+
+  <section class="cal-view" id="view-cal" role="tabpanel" aria-label="Calendario de eventos" hidden>
+    <div class="cal-wrap" id="cal-wrap">
+      <h2>Calendario de eventos</h2>
+      <p class="lead">Las fechas con eventos Reservados o Confirmados al 50% se muestran como ocupadas.</p>
+      <div class="cal-nav">
+        <button type="button" class="btn ghost" id="cal-py" aria-label="Año anterior">«</button>
+        <button type="button" class="btn ghost" id="cal-pm" aria-label="Mes anterior">‹</button>
+        <div class="cal-title" id="cal-title" aria-live="polite"></div>
+        <button type="button" class="btn ghost" id="cal-nm" aria-label="Mes siguiente">›</button>
+        <button type="button" class="btn ghost" id="cal-ny" aria-label="Año siguiente">»</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend">
+        <span><i class="dot res"></i>Reservado</span><span><i class="dot conf"></i>Confirmado 50%</span><span>Sin color: disponible</span>
+        <button type="button" class="mini" id="cal-today">Ir a hoy</button><span id="cal-count"></span>
+      </div>
+      <div class="cal-pop" id="cal-pop" role="dialog" aria-label="Resumen del evento" hidden></div>
+    </div>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => "S/ " + Math.round(n).toLocaleString("en-US");
+    const plural = (k, s, p) => k + " " + (k === 1 ? s : p);
+    const OTHER = "Escribir otra opción";
+    const EVENTS = ["Boda", "15 Años", "18 Años", "50 Años", "Matiné", "Bautizo", "Promoción", OTHER];
+    // Reglas de cálculo (todas dependen de la cantidad de invitados)
+    const W = { tables: 10, buffet: 35, extra: 80, wine: 20, waiter: 100, pkg: 12000 };
+    const ctxOf = (n) => {
+      const tables = Math.max(1, Math.ceil(n / 10));          // 1 mesa por cada 10 invitados
+      const waiters = Math.max(1, Math.ceil(n / 50));         // 1 mozo por cada bloque de 50
+      return { n, tables, waiters, extra: Math.max(0, tables - W.tables) };
+    };
+    const DISHES = ["Asado de carne", "Pechuga a la plancha", "Enrollado de pollo", "Pollo al horno", "Chuleta de cerdo"];
+    const CAKES = ["Torta de 2 pisos", "Maqueta de torta de 4 pisos"];
+    const STATUS = [["cotizado", "🟡 Cotizado"], ["reservado", "🟢 Reservado"], ["confirmado", "🔵 Confirmado 50%"], ["realizado", "🟣 Realizado"], ["cancelado", "🔴 Cancelado"]];
+    const DISTRICTS = [
+      { n: "Santa Anita", label: "Santa Anita (Local / Incluido - S/ 0)", fee: 0 },
+      { n: "Ate", label: "Ate (S/ 50)", fee: 50 },
+      { n: "La Molina", label: "La Molina (S/ 80)", fee: 80 },
+      { n: "San Borja", label: "San Borja (S/ 100)", fee: 100 },
+      { n: "Otro distrito", label: "Otro Distrito (costo de movilidad editable)", fee: null }
+    ];
+
+    // t = texto, p = precio fijo, fn = precio según aforo, d = detalle dinámico, ch = opciones a elegir, opt = opcional
+    const SECTIONS = [
+      { title: "Local de recepción y personal", items: [
+        { t: "Salón de recepciones, Personal de Seguridad, Coordinadora de Evento (sábado)", p: 3500 },
+        { t: "Por la empresa (limpieza, mantenimiento, operaciones)", p: 1000 }
+      ]},
+      { title: "Decoración", items: [
+        { t: "Entrada iluminada al ingreso del local", p: 0 },
+        { t: "Alfombra roja para ingreso de novios", p: 0 },
+        { t: "Pared principal y mesa de buffet a elección", p: 0 },
+        { t: "Cartel con nombre de novios", p: 0 },
+        { t: "Decoración de techo y araña colonial de cristal", p: 0 },
+        { t: "Mesas circulares para invitados con sillas Tiffany y tronos vintage Luis XV para novios", p: 0 },
+        { t: "Arreglos florales con pedestales para cada mesa (flores artificiales) y cuadro de bienvenida de matrimonio", p: 0 },
+        { t: "Mesas adicionales para más de 100 personas (S/ 80 por mesa de 10 sillas)", fn: (c) => c.extra * W.extra,
+          d: (c) => c.extra ? plural(c.extra, "mesa adicional", "mesas adicionales") + " × " + money(W.extra) : "Sin mesas adicionales (el local incluye 10 mesas)",
+          pdf: (c) => plural(c.extra, "mesa adicional", "mesas adicionales") }
+      ]},
+      { title: "Equipos, sonido y producción", items: [
+        { t: "Equipo de sonido, DJ profesional, luces", p: 650 },
+        { t: "2 chispas de flama fría", d0: "S/ 40 cada una", p: 80 },
+        { t: "Maestro de ceremonia", p: 180 },
+        { t: "Filmación editada y musicalizada en USB, sesión pre-boda con cuadro de firmas y fotógrafo", p: 1500 }
+      ]},
+      { title: "Buffet y catering", items: [
+        { t: "Presentación de mesa y arreglos florales para mesa de buffet (2 arreglos naturales)", p: 180 },
+        { t: "Bocaditos personalizados (6 cake pop, 6 galletas, 6 brownies, 6 orepops, 6 manzanas de chocolate, 6 lace pop)", p: 250 },
+        { t: "Torta, a elegir una opción", p: 250, ch: CAKES },
+        { t: "Buffet general (plato de fondo a elegir, guarniciones, ensaladas, postres, bocaditos de reparto y bebidas)", k: "buffet", ch: DISHES,
+          fn: (c) => c.n * W.buffet, d: (c) => plural(c.n, "invitado", "invitados") + " × " + money(W.buffet), pdf: (c) => "Para " + plural(c.n, "invitado", "invitados") },
+        { t: "Vino por mesa", fn: (c) => c.tables * W.wine, d: (c) => plural(c.tables, "mesa", "mesas") + " × " + money(W.wine), pdf: (c) => plural(c.tables, "botella", "botellas") + " (1 por mesa)" }
+      ]},
+      { title: "Servicios adicionales (opcionales)", items: [
+        { t: "Alquiler de limusina – Carcocha (por 3 horas)", p: 1200, opt: true },
+        { t: "Open bar (por 3 horas)", p: 1200, opt: true },
+        { t: "Proyector (durante la recepción)", p: 250, opt: true },
+        { t: "Orquesta (4 integrantes por 5 horas)", p: 1500, opt: true }
+      ]}
+    ];
+
+    // Ajuste que hace que el paquete completo sume S/ 12,000 con 100 invitados (los mozos se suman aparte).
+    const adj = (() => {
+      const c = ctxOf(100);
+      let s = c.waiters * W.waiter;
+      SECTIONS.forEach((sec) => sec.items.forEach((i) => { if (!i.opt) s += i.fn ? i.fn(c) : i.p; }));
+      return Math.max(0, W.pkg - s);
+    })();
+
+    // Construcción de la interfaz
+    $("event").innerHTML = '<option value="">Selecciona un evento</option>' + EVENTS.map((e) => '<option>' + e + "</option>").join("");
+    $("district").innerHTML = DISTRICTS.map((d, i) => '<option value="' + i + '">' + d.label + "</option>").join("");
+    const refs = [];
+    let gid = 0, pkg = true;
+    SECTIONS.forEach((sec) => {
+      const h = document.createElement("h3");
+      h.textContent = sec.title;
+      const list = document.createElement("div");
+      sec.items.forEach((it) => {
+        const row = document.createElement("label");
+        row.className = "item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !it.opt;
+        const tx = document.createElement("span");
+        tx.className = "txt";
+        tx.textContent = it.t;
+        let det = null;
+        if (it.d || it.d0) {
+          det = document.createElement("span");
+          det.className = "sub";
+          det.textContent = it.d0 || "";
+          tx.appendChild(det);
+        }
+        const pr = document.createElement("span");
+        pr.className = "price";
+        row.append(cb, tx, pr);
+        list.appendChild(row);
+        const ref = { it, cb, pr, det, sec: sec.title };
+        if (it.ch) {
+          const g = "g" + gid++;
+          const box = document.createElement("div");
+          box.className = "chips";
+          box.innerHTML = it.ch.map((c, i) => '<span class="chip"><input type="radio" name="' + g + '" id="' + g + "-" + i + '" value="' + c + '"' + (i ? "" : " checked") + '><label for="' + g + "-" + i + '">' + c + "</label></span>").join("");
+          list.appendChild(box);
+          ref.box = box;
+        }
+        refs.push(ref);
+      });
+      $("boda").append(h, list);
+    });
+
+    function calc() {
+      const n = Math.min(2000, Math.max(1, parseInt($("guests").value, 10) || 100));
+      const c = ctxOf(n);
+      const ev = $("event").value;
+      const isBoda = ev === "Boda";
+      let sum = 0, buffet = c.n * W.buffet, buffetOn = true;
+
+      refs.forEach((r) => {
+        const a = r.it.fn ? r.it.fn(c) : r.it.p;
+        r.pr.textContent = a === 0 ? "Incluido" : (r.it.opt ? "+ " : "") + money(a);
+        r.a = a;
+        if (r.det && r.it.d) r.det.textContent = r.it.d(c);
+        if (r.box) {
+          r.box.classList.toggle("off", !r.cb.checked);
+          r.box.querySelectorAll("input").forEach((i) => (i.disabled = !r.cb.checked));
+        }
+        if (r.cb.checked) sum += a;
+        if (r.it.k === "buffet") buffetOn = r.cb.checked;
+      });
+
+      const dist = DISTRICTS[$("district").value] || DISTRICTS[0];
+      const freight = dist.fee === null ? Math.max(0, parseFloat($("freight").value) || 0) : dist.fee;
+      const waiters = c.waiters * W.waiter;
+      const total = sum + waiters + adj + freight;
+      $("s-move").textContent = dist.n + ": " + (freight || dist.fee === null ? money(freight) : "incluido");
+      const name = ev === OTHER ? ($("other").value.trim() || "Otro evento") : (ev || "Sin seleccionar");
+
+      $("s-total").textContent = isBoda ? money(total) : "—";
+      pay(isBoda ? total : null);
+      last = { n, isBoda, total, waiters, freight, dist: dist.n };
+      $("s-event").textContent = name;
+      $("s-guests").textContent = n;
+      $("s-tables").textContent = c.tables;
+      $("s-waiters").textContent = c.waiters + " × " + money(W.waiter) + " = " + money(waiters);
+      $("s-buffet").textContent = isBoda && !buffetOn ? "No incluido" : n + " × " + money(W.buffet) + " = " + money(buffet);
+      $("adj-row").hidden = !isBoda || adj === 0;
+      $("s-adj").textContent = money(adj);
+      $("s-mode").textContent = isBoda ? (pkg ? "Paquete completo" : "Cotización personalizada") : "Fase 10: solo Boda";
+      $("s-note").textContent = isBoda
+        ? (pkg ? "Paquete completo: " + money(W.pkg) + " para 100 invitados, ajustado al aforo." : "Cotización personalizada: el total refleja los servicios marcados.")
+        : "El total final se calcula en esta fase solo para Boda.";
+      $("pkg-hint").textContent = !isBoda ? "Disponible al elegir Boda."
+        : pkg ? "Todos los servicios base incluidos: " + money(W.pkg) + " para 100 invitados."
+        : "Cotización personalizada: marca o desmarca los servicios que desees.";
+    }
+
+    function update() {
+      const ev = $("event").value, isBoda = ev === "Boda";
+      $("other-wrap").hidden = ev !== OTHER;
+      $("boda").hidden = !isBoda;
+      $("soon").hidden = !ev || isBoda || ev === OTHER;
+      $("pkg").disabled = !isBoda;
+      calc();
+    }
+
+    // Fase 4: formas de pago y adelantos (se recalculan con cada cambio del total)
+    const parseD = (v) => { if (!v) return null; const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
+    const isoD = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const fmtD = (d) => d.toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" });
+    // 3 pagos: 1er adelanto fijo de S/ 500, 2do = (total x 50%) - 500 (15 días antes) y 3er pago = 50% restante (día del evento)
+    const PAY1 = 500;
+    const payPlan = (total, evD) => {
+      const half = Math.round(total * 0.5), p1 = Math.min(PAY1, half);
+      const d2 = evD ? new Date(evD.getFullYear(), evD.getMonth(), evD.getDate() - 15) : null;
+      return { p1, p2: half - p1, p3: total - half, half, d2Txt: d2 ? "Hasta el " + fmtD(d2) : "15 días antes del evento" };
+    };
+
+    function pay(total) {
+      $("pay").hidden = total === null;
+      if (total === null) return;
+      const p = payPlan(total, parseD($("date").value));
+      const row = (key, label, sub, amt) => '<div' + (key ? ' class="key"' : "") + "><dt>" + label + "<small>" + sub + "</small></dt><dd>" + money(amt) + "</dd></div>";
+      $("pay-rows").innerHTML =
+        row(1, "1er adelanto: reserva de fecha", "Se abona el mismo día que se separa la fecha", p.p1) +
+        row(0, "2do adelanto (15 días antes)", p.d2Txt + ". Completa el 50% del total", p.p2) +
+        row(0, "3er pago: saldo final (50%)", "Se cancela el día del evento", p.p3);
+      $("due-hint").textContent = "Los dos adelantos suman el 50% del total (" + money(p.half) + "); el 3er pago es el 50% restante.";
+    }
+
+    $("date").addEventListener("input", calc);
+    $("district").addEventListener("change", () => { $("freight-wrap").hidden = DISTRICTS[$("district").value].fee !== null; calc(); });
+    $("freight").addEventListener("input", calc);
+    // Fase 4: historial interno en localStorage
+    const HKEY = "dfiesta_historial_v1";
+    let last = null, hFilter = "all";
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const readH = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) { return []; } };
+    const writeH = (a) => { try { localStorage.setItem(HKEY, JSON.stringify(a)); return true; } catch (e) { return false; } };
+    const chosen = (r) => { const s = r.box && r.box.querySelector("input:checked"); return s ? s.value : ""; };
+
+    const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const matches = (r, q) => {                     // busca por nombre (sin tildes) o por teléfono (solo dígitos)
+      if (!q) return true;
+      const qd = q.replace(/\D/g, "");
+      return norm(r.name).includes(norm(q)) || (qd !== "" && String(r.phone || "").replace(/\D/g, "").includes(qd));
+    };
+
+    function renderH() {
+      const all = readH(), q = $("h-search").value.trim();
+      const list = all.filter((r) => matches(r, q) && (hFilter === "all" || (r.status || "cotizado") === hFilter));
+      $("h-count").textContent = q || hFilter !== "all" ? list.length + " de " + all.length : all.length;
+      $("h-empty").hidden = all.length > 0;
+      $("h-searchbox").hidden = all.length === 0;
+      $("h-none").hidden = !(all.length > 0 && list.length === 0);
+      $("h-wrap").hidden = list.length === 0;
+      $("h-clear").hidden = all.length === 0;
+      $("h-legend").hidden = all.length === 0;
+      $("h-filters").hidden = all.length === 0;
+      const cnt = {};
+      all.forEach((r) => { const st = r.status || "cotizado"; cnt[st] = (cnt[st] || 0) + 1; });
+      document.querySelectorAll("#h-filters button").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.f === hFilter));
+        b.querySelector(".n").textContent = "(" + (b.dataset.f === "all" ? all.length : cnt[b.dataset.f] || 0) + ")";
+      });
+      $("h-body").innerHTML = list.map((r) =>
+        '<tr data-id="' + esc(r.id) + '"><td>' + esc(new Date(r.createdAt).toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" })) +
+        "</td><td>" + esc(r.name) + "</td><td>" + esc(r.phone || "—") + "</td><td>" + esc(r.event || "—") +
+        "</td><td>" + (r.date ? esc(fmtD(parseD(r.date))) : "—") + '</td><td class="num">' + esc(r.guests) +
+        '</td><td class="num">' + (r.total == null ? "—" : money(r.total)) +
+        '</td><td>' + statusSelect(r) + '</td><td class="nt" title="' + esc(r.notes || "") + '">' + esc(r.notes || "—") + '</td><td class="act"><button type="button" class="mini" data-act="load">Cargar</button><button type="button" class="mini" data-act="clone">📋 Clonar</button>' + (r.status === "reservado" ? '<button type="button" class="mini wa" data-act="collect">📲 Cobrar 2do Adelanto</button>' : "") + '<button type="button" class="mini" data-act="view">Ver</button><button type="button" class="mini danger" data-act="del">Eliminar</button></td></tr>'
+      ).join("");
+    }
+
+    function loadRec(r, clone) {                    // clone = true: conserva la configuración y deja en blanco los datos personales
+      const st = r.state;
+      $("name").value = clone ? "" : r.name;
+      $("phone").value = clone ? "" : r.phone || "";
+      $("notes").value = clone ? "" : r.notes || "";
+      $("date").value = clone ? "" : r.date || "";
+      $("event").value = st.event;
+      $("other").value = st.other || "";
+      $("guests").value = st.guests;
+      update();                                     // muestra u oculta las secciones del evento
+      if (st.checks.length === refs.length) {
+        refs.forEach((x, i) => {
+          x.cb.checked = !!st.checks[i];
+          if (x.box && st.choices[i]) { const o = [...x.box.querySelectorAll("input")].find((v) => v.value === st.choices[i]); if (o) o.checked = true; }
+        });
+      }
+      pkg = !!st.pkg;
+      $("pkg").checked = pkg;
+      $("district").value = st.dist || "0";
+      $("freight").value = st.freight || 0;
+      $("freight-wrap").hidden = DISTRICTS[$("district").value].fee !== null;
+      calc();
+      $("save-msg").textContent = clone ? "Cotización clonada. Completa los datos del nuevo cliente." : "Cotización cargada: " + r.name + ".";
+      if (clone) { $("name").focus({ preventScroll: true }); toast("📋 Cotización clonada: ingresa los datos del nuevo cliente."); }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("save").addEventListener("click", () => {
+      const msg = $("save-msg"), name = $("name").value.trim(), ev = $("event").value;
+      if (!name) { msg.textContent = "Escribe el nombre del contratante para guardar."; $("name").focus(); return; }
+      if (!ev) { msg.textContent = "Selecciona el tipo de evento para guardar."; $("event").focus(); return; }
+      calc();
+      const items = [];
+      if (last.isBoda) {
+        refs.forEach((r) => { if (r.cb.checked) items.push({ sec: r.sec, t: r.it.t, a: r.a, sel: chosen(r) }); });
+        items.push({ sec: "Cálculo automático", t: "Mozos (" + ctxOf(last.n).waiters + ")", a: last.waiters, sel: "" });
+        if (adj) items.push({ sec: "Cálculo automático", t: "Ajuste de paquete", a: adj, sel: "" });
+        if (last.freight) items.push({ sec: "Cálculo automático", t: "Movilidad a " + last.dist, a: last.freight, sel: "" });
+      }
+      const rec = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        createdAt: new Date().toISOString(),
+        status: "cotizado",
+        name, phone: $("phone").value.trim(), notes: $("notes").value.trim(),
+        event: ev === OTHER ? ($("other").value.trim() || "Otro evento") : ev,
+        date: $("date").value, guests: last.n,
+        total: last.isBoda ? last.total : null,
+        items,
+        state: { event: ev, other: $("other").value, guests: $("guests").value, pkg, dist: $("district").value, freight: $("freight").value,
+                 checks: refs.map((r) => r.cb.checked), choices: refs.map(chosen) }
+      };
+      const list = readH();
+      list.unshift(rec);
+      msg.textContent = writeH(list) ? "Cotización guardada en el historial." : "No se pudo guardar: el almacenamiento del navegador no está disponible.";
+      renderH();
+      renderCal();
+    });
+
+    $("h-body").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const tr = b.closest("tr"), list = readH(), rec = list.find((x) => x.id === tr.dataset.id);
+      if (!rec) return;
+      if (b.dataset.act === "load") loadRec(rec);
+      else if (b.dataset.act === "clone") loadRec(rec, true);
+      else if (b.dataset.act === "collect") remindSecondPayment(rec);
+      else if (b.dataset.act === "del") {
+        if (confirm("¿Eliminar la cotización de " + rec.name + "?")) {
+          if (writeH(list.filter((x) => x.id !== rec.id))) { renderH(); renderCal(); toast("Registro eliminado."); }
+          else toast("No se pudo eliminar el registro.");
+        }
+      } else {
+        const nx = tr.nextElementSibling;
+        if (nx && nx.classList.contains("det")) { nx.remove(); return; }
+        const body = rec.items.length
+          ? rec.items.map((i) => esc(i.t) + (i.sel ? " (" + esc(i.sel) + ")" : "") + ": " + (i.a ? money(i.a) : "Incluido")).join("<br>")
+          : "Sin desglose de ítems (solo registro del cliente).";
+        tr.insertAdjacentHTML("afterend", '<tr class="det"><td colspan="10">' + (rec.notes ? "<b>Notas internas:</b> " + esc(rec.notes).replace(/\n/g, "<br>") + "<br><br>" : "") + body + "</td></tr>");
+      }
+    });
+
+    $("h-clear").addEventListener("click", () => {
+      if (confirm("¿Seguro que deseas vaciar todo el historial? Esta acción no se puede deshacer.")) {
+        try { localStorage.removeItem(HKEY); } catch (e) {}
+        hFilter = "all";
+        $("h-search").value = "";
+        renderH();
+        renderCal();
+        toast("Historial vaciado.");
+      }
+    });
+    renderH();
+
+    // Fase 10: recordatorio de cobro por WhatsApp e información comercial rápida
+    function remindSecondPayment(r) {
+      let d = String(r.phone || "").replace(/\D/g, "").replace(/^0+/, "");
+      if (!d) { toast("Este registro no tiene número de teléfono."); return; }
+      if (r.total == null) { toast("Este registro no tiene un total calculado para cobrar."); return; }
+      if (!(d.startsWith("51") && d.length >= 11)) d = "51" + d;      // antepone el código de Perú si no lo tiene
+      const evD = parseD(r.date), p2 = payPlan(r.total, evD).p2;
+      const text = "¡Hola " + r.name + "! Te saludamos de D'Fiesta. Te escribimos para recordarte que estamos próximos a tu evento" +
+        (evD ? " del " + fmtD(evD) : "") + ". Para completar el 50% de reserva según lo acordado (15 días antes), el monto del 2do adelanto es de " +
+        money(p2) + ". ¡Quedamos atentos!";
+      window.open("https://wa.me/" + d + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+    }
+
+    // Reemplaza estos valores por tus enlaces oficiales (o pégalos a mano en el chat al usar el texto copiado)
+    const LINKS = { maps: "[LINK_GOOGLE_MAPS]", tiktok: "[LINK_TIKTOK]", facebook: "[LINK_FACEBOOK]" };
+
+    $("copy-loc").addEventListener("click", async () => {
+      const text = "📍 ¡Así llegas a D'Fiesta - Decoraciones y Buffets!\n" +
+        "Nuestro local está en " + ADDRESS + ".\n" +
+        "🗺️ Ubicación en Google Maps: " + LINKS.maps + "\n" +
+        "¡Te esperamos!";
+      toast((await copyText(text)) ? "✅ Ubicación copiada. Reemplaza el enlace de Maps al pegar." : "No se pudo copiar. Inténtalo de nuevo.");
+    });
+
+    $("copy-social").addEventListener("click", async () => {
+      const text = "🎉 ¡Mira cómo D'Fiesta hace realidad tus celebraciones!\n" +
+        "Te invitamos a ver videos reales de nuestras decoraciones, buffets y eventos:\n" +
+        "🎵 TikTok: " + LINKS.tiktok + "\n" +
+        "📘 Facebook: " + LINKS.facebook + "\n" +
+        "¡Síguenos y déjate inspirar! 💖";
+      toast((await copyText(text)) ? "✅ Redes copiadas. Reemplaza los enlaces al pegar." : "No se pudo copiar. Inténtalo de nuevo.");
+    });
+
+    // Fase 8: nueva cotización en un clic
+    function newQuote() {
+      ["name", "phone", "date", "other", "notes"].forEach((id) => { $(id).value = ""; });
+      $("event").value = "";
+      $("district").value = "0";
+      $("freight").value = 0;
+      $("freight-wrap").hidden = true;
+      $("guests").value = 100;
+      refs.forEach((r) => {                           // ítems base marcados, opcionales desmarcados, primera opción elegida
+        r.cb.checked = !r.it.opt;
+        const first = r.box && r.box.querySelector("input");
+        if (first) first.checked = true;
+      });
+      pkg = true;
+      $("pkg").checked = true;
+      update();
+      $("save-msg").textContent = "";
+      $("doc-msg").textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      $("name").focus({ preventScroll: true });
+      toast("Listo para una nueva cotización.");
+    }
+    $("new-quote").addEventListener("click", newQuote);
+
+    // Fase 7: pestañas y calendario de disponibilidad
+    const MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const WEEK = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+    const BUSY = { reservado: "res", confirmado: "conf" };
+    const now = new Date();
+    let calY = now.getFullYear(), calM = now.getMonth();
+
+    function showTab(which) {
+      const cal = which === "cal", view = cal ? $("view-cal") : $("view-cot");
+      $("view-cot").hidden = cal;
+      $("view-cal").hidden = !cal;
+      $("tab-cot").classList.toggle("on", !cal);
+      $("tab-cal").classList.toggle("on", cal);
+      $("tab-cot").setAttribute("aria-selected", String(!cal));
+      $("tab-cal").setAttribute("aria-selected", String(cal));
+      view.classList.remove("fade");
+      void view.offsetWidth;
+      view.classList.add("fade");
+      if (cal) renderCal();
+      window.scrollTo(0, 0);
+    }
+
+    const hidePop = () => { $("cal-pop").hidden = true; $("cal-pop").dataset.d = ""; };
+
+    function renderCal() {
+      hidePop();
+      const busy = {};                                  // lee los registros guardados con estatus ocupado
+      readH().forEach((r) => { if (r.date && BUSY[r.status]) (busy[r.date] = busy[r.date] || []).push(r); });
+      const lead = (new Date(calY, calM, 1).getDay() + 6) % 7;     // la semana empieza en lunes
+      const days = new Date(calY, calM + 1, 0).getDate(), today = isoD(new Date());
+      let html = WEEK.map((d) => '<div class="wd">' + d + "</div>").join(""), count = 0;
+      for (let i = 0; i < lead; i++) html += '<div class="cell empty"></div>';
+      for (let d = 1; d <= days; d++) {
+        const iso = calY + "-" + String(calM + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"), ev = busy[iso];
+        const t = iso === today ? " today" : "";
+        if (!ev) { html += '<div class="cell' + t + '">' + d + "</div>"; continue; }
+        const conf = ev.some((x) => x.status === "confirmado");
+        count++;
+        html += '<button type="button" class="cell ' + (conf ? "conf" : "res") + t + '" data-d="' + iso + '" aria-label="' + d + " de " + MONTHS[calM] + ": ocupado, " + (conf ? "confirmado" : "reservado") + '">' +
+          d + "<small>" + (conf ? "Confirmado" : "Reservado") + "</small></button>";
+      }
+      $("cal-grid").innerHTML = html;
+      $("cal-title").textContent = MONTHS[calM] + " " + calY;
+      $("cal-count").textContent = count ? count + (count === 1 ? " fecha ocupada este mes" : " fechas ocupadas este mes") : "Sin fechas ocupadas este mes";
+    }
+
+    function showPop(btn, iso) {
+      const evs = readH().filter((r) => r.date === iso && BUSY[r.status]), pop = $("cal-pop");
+      pop.innerHTML = '<button type="button" class="pop-x" aria-label="Cerrar">×</button><div class="pop-d">' + esc(fmtD(parseD(iso))) + "</div>" +
+        evs.map((r) => '<div class="pop-ev"><b>' + esc(r.name) + "</b><span>" + esc(r.event || "—") + "</span><span>Tel. " + esc(r.phone || "No indicado") + "</span><em>" +
+          (r.status === "confirmado" ? "🔵 Confirmado 50%" : "🟢 Reservado") + "</em></div>").join("") +
+        (evs.length > 1 ? '<div class="pop-warn">⚠ Hay más de un evento en esta fecha.</div>' : "");
+      pop.dataset.d = iso;
+      pop.hidden = false;
+      const w = $("cal-wrap").getBoundingClientRect(), b = btn.getBoundingClientRect(), half = pop.offsetWidth / 2;
+      pop.style.left = Math.min(Math.max(b.left - w.left + b.width / 2, half), w.width - half) + "px";
+      pop.style.top = (b.bottom - w.top + 8) + "px";
+    }
+
+    const moveCal = (dm, dy) => { calM += dm; calY += dy; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCal(); };
+    $("tab-cot").addEventListener("click", () => showTab("cot"));
+    $("tab-cal").addEventListener("click", () => showTab("cal"));
+    $("cal-pm").addEventListener("click", () => moveCal(-1, 0));
+    $("cal-nm").addEventListener("click", () => moveCal(1, 0));
+    $("cal-py").addEventListener("click", () => moveCal(0, -1));
+    $("cal-ny").addEventListener("click", () => moveCal(0, 1));
+    $("cal-today").addEventListener("click", () => { calY = now.getFullYear(); calM = now.getMonth(); renderCal(); });
+    $("cal-grid").addEventListener("click", (e) => {
+      const b = e.target.closest("button.cell");
+      if (!b) return;
+      if (!$("cal-pop").hidden && $("cal-pop").dataset.d === b.dataset.d) hidePop(); else showPop(b, b.dataset.d);
+    });
+    $("cal-pop").addEventListener("click", (e) => { if (e.target.closest(".pop-x")) hidePop(); });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#cal-pop") && !e.target.closest("button.cell")) hidePop(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") hidePop(); });
+    window.addEventListener("storage", () => { if (!$("view-cal").hidden) renderCal(); });
+
+    // Fase 6: estatus de cada registro del historial (se guarda al cambiarlo)
+    function statusSelect(r) {
+      const st = r.status || "cotizado";
+      return '<select class="st" data-st="' + st + '" aria-label="Estatus de ' + esc(r.name) + '">' +
+        STATUS.map(([v, l]) => '<option value="' + v + '"' + (v === st ? " selected" : "") + ">" + l + "</option>").join("") + "</select>";
+    }
+    $("h-body").addEventListener("change", (e) => {
+      const sel = e.target.closest("select.st");
+      if (!sel) return;
+      const list = readH(), rec = list.find((x) => x.id === sel.closest("tr").dataset.id);
+      if (!rec) return;
+      rec.status = sel.value;
+      sel.dataset.st = sel.value;
+      toast(writeH(list) ? "Estatus actualizado." : "No se pudo guardar el estatus.");
+      renderCal();
+      renderH();                                     // el registro puede dejar de coincidir con el filtro activo
+    });
+
+    // Fase 5: búsqueda en el historial y copiado rápido para WhatsApp
+    $("h-search").addEventListener("input", renderH);
+    $("h-filters").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-f]");
+      if (!b) return;
+      hFilter = b.dataset.f;
+      renderH();
+    });
+
+    let toastTimer;
+    function toast(text) {
+      const t = $("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+      try {                                           // alternativa para navegadores sin portapapeles moderno
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+
+    $("copy-wa").addEventListener("click", async () => {
+      const name = $("name").value.trim();
+      if (!name) { toast("Escribe el nombre del contratante para copiar el resumen."); $("name").focus(); return; }
+      calc();
+      if (!last.isBoda) { toast("El resumen con total está disponible para Boda en esta fase."); return; }
+      const evD = parseD($("date").value), pp = payPlan(last.total, evD);
+      const text = "¡Hola " + name + "! Te comparto el resumen de tu cotización en D'Fiesta:\n" +
+        "📅 Evento: Boda\n" +
+        "🗓️ Fecha: " + (evD ? fmtD(evD) : "Por definir") + "\n" +
+        "👥 Invitados: " + last.n + "\n" +
+        "💰 Total: " + money(last.total) + "\n" +
+        "📌 1er adelanto (reserva de fecha): " + money(pp.p1) + "\n" +
+        "📌 2do adelanto (15 días antes): " + money(pp.p2) + "\n" +
+        "📌 Saldo final (día del evento): " + money(pp.p3) + "\n" +
+        "(Te enviaré el documento oficial en PDF en un momento).";
+      toast((await copyText(text)) ? "✅ Resumen copiado. Pégalo en el chat de WhatsApp." : "No se pudo copiar. Inténtalo de nuevo.");
+    });
+
+    // Fase 4: proforma PDF, contrato PDF y WhatsApp
+    const ADDRESS = "Av. Ferrocarril y Av. Imperial – Santa Anita";
+    try { $("co-phone").value = localStorage.getItem("dfiesta_tel") || ""; } catch (e) {}
+    $("co-phone").addEventListener("input", () => { try { localStorage.setItem("dfiesta_tel", $("co-phone").value.trim()); } catch (e) {} });
+
+    function collect() {
+      const msg = $("doc-msg"), name = $("name").value.trim();
+      if (!name) { msg.textContent = "Escribe el nombre del contratante (al inicio de la página)."; $("name").focus(); return null; }
+      calc();
+      if (!last.isBoda) { msg.textContent = "Los documentos están disponibles para Boda en esta fase."; return null; }
+      msg.textContent = "";
+      const c = ctxOf(last.n), groups = [];
+      SECTIONS.forEach((sec) => {
+        const items = [];
+        refs.filter((r) => r.sec === sec.title && r.cb.checked && !(r.it.fn && r.a === 0)).forEach((r) => {
+          const lines = [];
+          if (chosen(r)) lines.push("Selección: " + chosen(r));
+          if (r.it.pdf) lines.push(r.it.pdf(c));
+          items.push({ name: r.it.t.replace(/\s*\(S\/[^)]*\)/g, "").replace(/,?\s*a elegir una opción/i, ""), lines });
+        });
+        if (items.length) groups.push({ title: sec.title.replace(/\s*\(opcionales\)/i, ""), items });
+      });
+      groups.push({ title: "Mobiliario y personal", items: [
+        { name: c.tables + " mesas de 10 personas con sillas para " + plural(c.n, "invitado", "invitados"), lines: [] },
+        { name: plural(c.waiters, "mozo uniformado", "mozos uniformados"), lines: [] }
+      ]});
+      groups.push({ title: "Ubicación y movilidad", items: [{ name: last.dist === "Santa Anita" ? "Evento en nuestro local, Santa Anita" : "Evento en " + last.dist + " (incluye movilidad y flete)", lines: [] }] });
+      const evD = parseD($("date").value), pp = payPlan(last.total, evD);
+      return { name, phone: $("phone").value.trim(), ev: "Boda", dateTxt: evD ? fmtD(evD) : "Por definir", n: last.n, total: last.total,
+               pp, pkg: pkg ? "Paquete completo" : "Cotización personalizada", groups };
+    }
+
+    const coPhone = () => $("co-phone").value.trim();
+    const letterhead = (title) => '<div class="pdf-head"><div class="pdf-brand"><div class="pdf-logo">D’F</div><div><div class="pdf-name">D’Fiesta</div><div class="pdf-tag">Decoraciones y Buffets</div></div></div>' +
+      '<div class="pdf-meta"><div class="pdf-title">' + title + "</div>" + esc(ADDRESS) + (coPhone() ? "<br>Tel. " + esc(coPhone()) : "") + "<br>Emitido el " + esc(fmtD(new Date())) + "</div></div>";
+    const cell = (k, v, half) => '<div' + (half ? ' class="half"' : "") + '><span class="k">' + k + '</span><span class="v">' + esc(v) + "</span></div>";
+
+    function proformaHTML(d) {
+      const body = d.groups.map((g) => '<div class="pdf-h">' + esc(g.title) + "</div>" + g.items.map((i) =>
+        '<div class="pdf-item"><span class="pdf-dot"></span><div>' + esc(i.name) + i.lines.map((l) => '<span class="pdf-sub">' + esc(l) + "</span>").join("") + "</div></div>").join("")).join("");
+      return '<div class="pdf-doc">' + letterhead("Proforma") +
+        '<div class="pdf-client">' + cell("CONTRATANTE", d.name, 1) + cell("TELÉFONO", d.phone || "No indicado", 1) + cell("TIPO DE EVENTO", d.ev) + cell("FECHA DEL EVENTO", d.dateTxt) + cell("CANTIDAD DE INVITADOS", d.n) + "</div>" +
+        body +
+        '<div class="pdf-h">Condiciones de pago</div><div class="pdf-pay">' +
+          "<div><span>1er adelanto: reserva de fecha<small>Se abona el mismo día que se separa la fecha del evento</small></span><b>" + money(d.pp.p1) + "</b></div>" +
+          "<div><span>2do adelanto<small>" + esc(d.pp.d2Txt) + " (completa el 50% del total)</small></span><b>" + money(d.pp.p2) + "</b></div>" +
+          "<div><span>3er pago: saldo final (50%)<small>Se cancela el día del evento</small></span><b>" + money(d.pp.p3) + "</b></div></div>" +
+        '<div class="pdf-total"><span class="lbl">COSTO TOTAL FINAL</span><span class="amt">' + money(d.total) + "</span></div>" +
+        '<div class="pdf-note">Proforma referencial. Gracias por confiar en D’Fiesta.</div></div>';
+    }
+
+    function contractHTML(d) {
+      const objeto = d.groups.map((g) => "<p><b>" + esc(g.title) + ":</b> " + g.items.map((i) => esc(i.name) + (i.lines.length ? " (" + esc(i.lines.join("; ")) + ")" : "")).join("; ") + ".</p>").join("");
+      return '<div class="pdf-doc">' + letterhead("Contrato") +
+        '<div class="ct"><div class="ct-title">CONTRATO DE PRESTACIÓN DE SERVICIOS DE EVENTOS</div>' +
+        "<p>En Lima, a " + esc(fmtD(new Date())) + ", se celebra el presente contrato entre las partes que se indican a continuación.</p>" +
+        '<div class="ct-h">CLÁUSULA 1: PARTES</div>' +
+        "<p><b>EL PRESTADOR:</b> D’Fiesta - Decoraciones y Buffets, con domicilio en " + esc(ADDRESS) + (coPhone() ? ", teléfono " + esc(coPhone()) : "") + ".</p>" +
+        "<p><b>EL CONTRATANTE:</b> " + esc(d.name) + ", teléfono " + esc(d.phone || "No indicado") + ". Fecha del evento: " + esc(d.dateTxt) + ".</p>" +
+        '<div class="ct-h">CLÁUSULA 2: OBJETO DEL SERVICIO</div>' +
+        "<p>EL PRESTADOR se obliga a brindar los servicios para el evento de tipo <b>" + esc(d.ev) + "</b>, para <b>" + d.n + "</b> invitados, bajo la modalidad de <b>" + esc(d.pkg) + "</b>, que comprende:</p>" + objeto +
+        '<div class="ct-h">CLÁUSULA 3: MONTO Y FORMA DE PAGO</div>' +
+        "<p>El costo total del servicio es de <b>" + money(d.total) + "</b>. El pago se realiza en tres partes: (1) <b>1er adelanto de reserva de fecha: " + money(d.pp.p1) + "</b>, el mismo día de la reserva; (2) <b>2do adelanto: " + money(d.pp.p2) + "</b>, " + esc(d.pp.d2Txt.toLowerCase()) + ", con lo que se completa el 50% del total; y (3) <b>saldo final: " + money(d.pp.p3) + "</b>, equivalente al 50% restante, el día del evento.</p>" +
+        "<p>Los adelantos abonados constituyen seña de reserva y <b>no son reembolsables</b> en caso de cancelación por parte del CONTRATANTE.</p>" +
+        '<div class="ct-h">CLÁUSULA 4: POLÍTICAS Y RESPONSABILIDADES</div>' +
+        '<p><b>Horario del local:</b> el local estará disponible el día del evento desde las <span class="blank"></span> hasta las <span class="blank"></span> horas. Superado el horario, los tiempos adicionales se acuerdan previamente con EL PRESTADOR.</p>' +
+        "<p><b>Cuidado del menaje y equipos:</b> EL CONTRATANTE y sus invitados deben cuidar el menaje, la decoración, el mobiliario y los equipos. Los daños, pérdidas o deterioros serán asumidos por EL CONTRATANTE al valor de reposición.</p>" +
+        "<p><b>Fuerza mayor:</b> ninguna de las partes será responsable por el incumplimiento causado por caso fortuito o fuerza mayor (desastres naturales, disposiciones de la autoridad u otros hechos imprevisibles e inevitables). En tal caso, las partes reprogramarán el evento de común acuerdo.</p></div>" +
+        '<div class="sign"><div>EL CONTRATANTE<br>' + esc(d.name) + "<br>DNI: ____________</div><div>REPRESENTANTE DE D’FIESTA<br>Firma y sello</div></div></div>";
+    }
+
+    async function makePDF(html, filename, btn) {
+      const msg = $("doc-msg");
+      if (typeof html2pdf === "undefined") { msg.textContent = "No se pudo cargar el generador de PDF. Revisa tu conexión e inténtalo de nuevo."; return; }
+      const holder = document.createElement("div");
+      holder.innerHTML = html;
+      btn.disabled = true;
+      msg.textContent = "Generando PDF…";
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await html2pdf().set({
+          margin: [14, 14, 18, 14], filename, image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"], avoid: [".pdf-item", ".pdf-total", ".pdf-client", ".sign"] }
+        }).from(holder.firstElementChild).toPdf().get("pdf").then((pdf) => {
+          const n = pdf.internal.getNumberOfPages(), w = pdf.internal.pageSize.getWidth(), h = pdf.internal.pageSize.getHeight();
+          pdf.setFontSize(9);
+          pdf.setTextColor(123, 117, 132);
+          for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.text("D'Fiesta - Decoraciones y Buffets   |   Página " + i + " de " + n, w / 2, h - 8, { align: "center" }); }
+        }).save();
+        msg.textContent = "Descargado: " + filename;
+      } catch (e) {
+        msg.textContent = "No se pudo generar el PDF. Inténtalo de nuevo.";
+      } finally { btn.disabled = false; }
+    }
+
+    const safeName = (n) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_") || "Cliente";
+    $("btn-proforma").addEventListener("click", (e) => { const d = collect(); if (d) makePDF(proformaHTML(d), "Proforma_DFiesta_" + safeName(d.name) + ".pdf", e.currentTarget); });
+    $("btn-contrato").addEventListener("click", (e) => { const d = collect(); if (d) makePDF(contractHTML(d), "Contrato_DFiesta_" + safeName(d.name) + ".pdf", e.currentTarget); });
+
+    $("btn-wa").addEventListener("click", () => {
+      const d = collect();
+      if (!d) return;
+      const short = (t) => t.split(/[,(]/)[0].trim();
+      const text = ["*D’Fiesta - Decoraciones y Buffets*", "*Proforma de " + d.ev + "*", "",
+        "Contratante: " + d.name, "Fecha del evento: " + d.dateTxt, "Invitados: " + d.n, "", "*Servicios incluidos:*"]
+        .concat(d.groups.map((g) => "• " + g.title + ": " + g.items.map((i) => short(i.name)).join(", ")))
+        .concat(["", "*Costo total: " + money(d.total) + "*", "1er adelanto (reserva de fecha): " + money(d.pp.p1), "2do adelanto (" + d.pp.d2Txt.toLowerCase() + "): " + money(d.pp.p2),
+          "3er pago, saldo final (el día del evento): " + money(d.pp.p3), "", "Gracias por confiar en D’Fiesta." + (coPhone() ? " Tel. " + coPhone() : "")]).join("\n");
+      let num = d.phone.replace(/\D/g, "");
+      if (num.length === 9) num = "51" + num;                 // celular de Perú
+      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+    });
+
+    $("event").addEventListener("change", update);
+    $("guests").addEventListener("input", calc);
+    $("other").addEventListener("input", calc);
+    $("boda").addEventListener("change", (e) => {
+      // Cambiar un ítem base a mano pasa a cotización personalizada; volver a marcar todos restituye el paquete.
+      if (e.target.type === "checkbox") {
+        const r = refs.find((x) => x.cb === e.target);
+        if (r && !r.it.opt) {
+          pkg = refs.every((x) => x.it.opt || x.cb.checked);
+          $("pkg").checked = pkg;
+        }
+      }
+      calc();
+    });
+    $("pkg").addEventListener("change", () => {
+      pkg = $("pkg").checked;
+      if (pkg) refs.forEach((r) => { if (!r.it.opt) r.cb.checked = true; });
+      calc();
+    });
+    $("s-toggle").addEventListener("click", () => {
+      const open = $("sum").classList.toggle("open");
+      $("s-toggle").textContent = open ? "Ocultar detalle" : "Ver detalle";
+    });
+    update();
+  </script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
