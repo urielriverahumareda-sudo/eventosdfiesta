@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cotizador D’Fiesta | Fase 10</title>
+  <title>Cotizador D’Fiesta | Fase 13</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -162,8 +162,29 @@
     .pop-ev { display: flex; flex-direction: column; padding: .45rem 0; border-top: 1px solid var(--line); font-size: .92rem; }
     .pop-ev em { font-style: normal; font-size: .85rem; color: var(--muted); }
     .pop-warn { margin-top: .4rem; font-size: .85rem; color: #8f2a2a; }
-    @media (max-width: 520px) { .tab { flex: 1; padding: .55rem .4rem; font-size: .9rem; } .cell { min-height: 3rem; padding: .25rem; } .cell small { display: none; } }
+    @media (max-width: 520px) { .tab { flex: 1; padding: .55rem .4rem; font-size: .9rem; line-height: 1.2; } .cell { min-height: 3rem; padding: .25rem; } .cell small { display: none; } }
 
+    /* Graduaciones */
+    #grad h3 { margin-top: 2rem; }
+    .g-rate { margin: .75rem 0 0; color: var(--accent); font-weight: 500; }
+    .g-lab { margin-top: .5rem; font-size: .92rem; color: var(--muted); }
+    .g-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 1rem; }
+    .incl h4 { margin: 1rem 0 .2rem; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 1.2rem; color: var(--accent); }
+    .incl ul { margin: 0 0 .5rem; padding: 0; list-style: none; }
+    .incl li { position: relative; padding: .4rem 0 .4rem 1.4rem; border-bottom: 1px solid var(--line); font-size: .95rem; }
+    .incl li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); }
+    .top-note { display: block; margin-top: .2rem; font-size: .85rem; color: var(--muted); }
+    .top-note:empty { display: none; }
+    /* Trabajadores */
+    .wk-view { max-width: 62rem; margin: 0 auto; }
+    .wk-view h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.1; }
+    .wk-view h3 { margin-top: 2.5rem; }
+    .wk-view .btn + .btn { margin-left: .5rem; }
+    .tbl.compact { min-width: 44rem; }
+    .tbl small { color: var(--muted); }
+    a.mini { display: inline-block; text-decoration: none; }
+    .wk-filters { display: grid; grid-template-columns: 1fr 1fr auto; gap: .75rem; align-items: end; margin-bottom: 1rem; }
+    @media (max-width: 640px) { .wk-filters { grid-template-columns: 1fr; } }
     .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
     textarea { resize: vertical; min-height: 6rem; }
     .notes-box { margin-top: 2.5rem; }
@@ -225,6 +246,7 @@
     <div class="tabs-in" role="tablist">
       <button type="button" role="tab" class="tab on" id="tab-cot" aria-selected="true" aria-controls="view-cot">📊 Cotizador</button>
       <button type="button" role="tab" class="tab" id="tab-cal" aria-selected="false" aria-controls="view-cal">📅 Calendario de Eventos</button>
+      <button type="button" role="tab" class="tab" id="tab-wk" aria-selected="false" aria-controls="view-wk">👷 Trabajadores</button>
     </div>
   </nav>
 
@@ -233,7 +255,7 @@
       <div class="top-row">
         <div>
           <h1>Cotizador D’Fiesta</h1>
-          <p class="lead">Herramienta interna de cotización, Fase 10.</p>
+          <p class="lead">Herramienta interna de cotización, Fase 13.</p>
         </div>
         <button type="button" class="btn" id="new-quote">➕ Nueva Cotización</button>
       </div>
@@ -243,7 +265,7 @@
         <div><label class="f" for="phone">Número de teléfono</label><input type="tel" id="phone" maxlength="20" inputmode="tel" placeholder="Ej. 987 654 321" autocomplete="off"></div>
         <div><label class="f" for="date">Fecha del evento</label><input type="date" id="date"></div>
         <div><label class="f" for="event">Tipo de evento</label><select id="event"></select></div>
-        <div><label class="f" for="guests">Cantidad de invitados</label><input type="number" id="guests" value="100" min="1" max="2000" step="10" inputmode="numeric"></div>
+        <div id="guests-wrap"><label class="f" for="guests">Cantidad de invitados</label><input type="number" id="guests" value="100" min="1" max="2000" step="10" inputmode="numeric"></div>
         <div class="wide"><label class="f" for="district">Ubicación / distrito del evento</label><select id="district"></select></div>
         <div class="wide" id="freight-wrap" hidden><label class="f" for="freight">Costo de flete / movilidad (S/)</label><input type="number" id="freight" value="0" min="0" step="10" inputmode="numeric"></div>
         <div class="wide"><label class="f" for="co-phone">Teléfono de D’Fiesta (membrete y contrato)</label><input type="tel" id="co-phone" maxlength="20" inputmode="tel" placeholder="Ej. 999 888 777" autocomplete="off"></div>
@@ -258,6 +280,22 @@
 
       <p class="soon" id="soon" hidden>El detalle de este evento se agregará en la siguiente fase. Por ahora el cálculo de mesas, mozos y buffet se muestra en el panel.</p>
       <section id="boda" hidden aria-label="Servicios de la boda"></section>
+
+      <section id="grad" hidden aria-label="Paquete de Graduación 2026">
+        <h3>Paquete de Graduación 2026</h3>
+        <div class="grid">
+          <div><label class="f" for="g-grade">Grado escolar</label><select id="g-grade"><option>Inicial</option><option selected>Primaria</option><option>Secundaria</option></select></div>
+          <div><label class="f" for="g-day">Día del evento</label><select id="g-day"></select></div>
+          <div><label class="f" for="g-students">Cantidad de alumnos (obligatorio)</label><input type="number" id="g-students" min="10" step="1" inputmode="numeric" placeholder="Mínimo 10"></div>
+          <div><label class="f" for="g-covers">Cubiertos adicionales (S/ 50 c/u)</label><input type="number" id="g-covers" min="0" step="1" value="0" inputmode="numeric"></div>
+        </div>
+        <p class="g-rate" id="g-rate" aria-live="polite"></p>
+        <h3>Cena</h3>
+        <div id="g-ini" hidden></div>
+        <div id="g-gala"></div>
+        <h3>El paquete incluye</h3>
+        <div class="incl" id="g-incl"></div>
+      </section>
 
       <section class="notes-box" aria-label="Notas internas">
         <h3>Notas Internas / Observaciones del Cliente</h3>
@@ -305,7 +343,7 @@
 
     <aside class="sum" id="sum" aria-live="polite">
       <div class="sum-top">
-        <div><small>PRECIO TOTAL FINAL</small><strong id="s-total">—</strong></div>
+        <div><small>PRECIO TOTAL FINAL</small><strong id="s-total">—</strong><span class="top-note" id="s-top-note"></span></div>
         <button type="button" id="s-toggle">Ver detalle</button>
       </div>
       <div class="sum-pay" id="pay" hidden>
@@ -324,10 +362,15 @@
       </div>
       <dl class="sum-body">
         <div><dt>Evento</dt><dd id="s-event"></dd></div>
-        <div><dt>Invitados</dt><dd id="s-guests"></dd></div>
-        <div><dt>Mesas (1 por 10)</dt><dd id="s-tables"></dd></div>
-        <div><dt>Mozos</dt><dd id="s-waiters"></dd></div>
-        <div><dt>Buffet</dt><dd id="s-buffet"></dd></div>
+        <div><dt id="l-guests">Invitados</dt><dd id="s-guests"></dd></div>
+        <div class="r-g" hidden><dt>Grado</dt><dd id="s-grade"></dd></div>
+        <div class="r-g" hidden><dt>Día</dt><dd id="s-day"></dd></div>
+        <div class="r-g" hidden><dt>Precio por alumno</dt><dd id="s-rate"></dd></div>
+        <div class="r-g" hidden><dt>Subtotal alumnos</dt><dd id="s-subs"></dd></div>
+        <div class="r-g" hidden><dt>Cubiertos adicionales</dt><dd id="s-subc"></dd></div>
+        <div class="r-b"><dt>Mesas (1 por 10)</dt><dd id="s-tables"></dd></div>
+        <div class="r-b"><dt>Mozos</dt><dd id="s-waiters"></dd></div>
+        <div class="r-b"><dt>Buffet</dt><dd id="s-buffet"></dd></div>
         <div><dt>Movilidad</dt><dd id="s-move"></dd></div>
         <div id="adj-row"><dt>Ajuste de paquete</dt><dd id="s-adj"></dd></div>
         <div><dt>Modalidad</dt><dd id="s-mode"></dd></div>
@@ -356,12 +399,61 @@
     </div>
   </section>
 
+  <section class="wk-view" id="view-wk" role="tabpanel" aria-label="Trabajadores" hidden>
+    <h2>Trabajadores</h2>
+    <p class="lead">Directorio del personal, asignación a eventos y control de pagos.</p>
+
+    <h3 id="wk-title" style="margin-top:0">Agregar trabajador</h3>
+    <form id="wk-form" class="grid" novalidate>
+      <div><label class="f" for="wk-name">Nombre</label><input type="text" id="wk-name" maxlength="60" autocomplete="off"></div>
+      <div><label class="f" for="wk-role">Cargo / Especialidad</label><input type="text" id="wk-role" maxlength="60" autocomplete="off"></div>
+      <div><label class="f" for="wk-phone">Teléfono / WhatsApp</label><input type="tel" id="wk-phone" maxlength="20" inputmode="tel" autocomplete="off"></div>
+      <div><label class="f" for="wk-rate">Tarifa referencial (S/)</label><input type="number" id="wk-rate" min="0" step="10" inputmode="numeric"></div>
+      <div class="wide"><label class="f" for="wk-pay">Método de pago / Yape / Plin / Cuenta</label><input type="text" id="wk-pay" maxlength="80" autocomplete="off"></div>
+      <div class="wide"><label class="f" for="wk-notes">Observaciones</label><textarea id="wk-notes" rows="2" maxlength="300"></textarea></div>
+      <div class="wide"><button type="submit" class="btn" id="wk-save">Guardar trabajador</button><button type="button" class="btn ghost" id="wk-cancel" hidden>Cancelar edición</button></div>
+    </form>
+
+    <h3>Directorio (<span id="wk-count">0</span>)</h3>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Nombre</th><th>Cargo</th><th>Teléfono</th><th class="num">Tarifa</th><th>Pago</th><th>Observaciones</th><th>Acciones</th></tr></thead>
+        <tbody id="wk-body"></tbody>
+      </table>
+    </div>
+
+    <h3>Asignación a Eventos y Pagos del Personal</h3>
+    <form id="as-form" class="grid" novalidate>
+      <div><label class="f" for="as-worker">Trabajador</label><select id="as-worker"></select></div>
+      <div><label class="f" for="as-amount">Monto acordado (S/)</label><input type="number" id="as-amount" min="0" step="10" inputmode="numeric"></div>
+      <div class="wide"><label class="f" for="as-event">Evento asignado (del historial)</label><select id="as-event"></select></div>
+      <div class="wide"><label class="f" for="as-status">Estado de pago</label>
+        <select id="as-status"><option value="pendiente">🔴 Pendiente de Pago</option><option value="adelanto">🟡 Adelanto Entregado</option><option value="pagado">🟢 Pagado Total</option></select></div>
+      <div class="wide"><button type="submit" class="btn">Asignar al evento</button></div>
+    </form>
+
+    <h3>Asignaciones (<span id="as-count">0</span>)</h3>
+    <div class="wk-filters">
+      <div><label class="f" for="f-worker">Filtrar por trabajador</label><select id="f-worker"></select></div>
+      <div><label class="f" for="f-event">Filtrar por evento</label><select id="f-event"></select></div>
+      <button type="button" class="fchip" id="f-pend" aria-pressed="false">Pendientes de pago</button>
+    </div>
+    <p class="soon" id="as-empty">Aún no hay asignaciones registradas.</p>
+    <p class="soon" id="as-none" hidden>Ninguna asignación coincide con los filtros.</p>
+    <div class="tbl-wrap" id="as-wrap" hidden>
+      <table class="tbl compact">
+        <thead><tr><th>Trabajador</th><th>Evento</th><th class="num">Monto</th><th>Estado de pago</th><th>Acciones</th></tr></thead>
+        <tbody id="as-body"></tbody>
+      </table>
+    </div>
+  </section>
+
   <script>
     const $ = (id) => document.getElementById(id);
     const money = (n) => "S/ " + Math.round(n).toLocaleString("en-US");
     const plural = (k, s, p) => k + " " + (k === 1 ? s : p);
     const OTHER = "Escribir otra opción";
-    const EVENTS = ["Boda", "15 Años", "18 Años", "50 Años", "Matiné", "Bautizo", "Promoción", OTHER];
+    const EVENTS = ["Boda", "15 Años", "18 Años", "50 Años", "Matiné", "Bautizo", "Graduaciones", OTHER];
     // Reglas de cálculo (todas dependen de la cantidad de invitados)
     const W = { tables: 10, buffet: 35, extra: 80, wine: 20, waiter: 100, pkg: 12000 };
     const ctxOf = (n) => {
@@ -500,7 +592,7 @@
 
       $("s-total").textContent = isBoda ? money(total) : "—";
       pay(isBoda ? total : null);
-      last = { n, isBoda, total, waiters, freight, dist: dist.n };
+      last = { n, isBoda, hasTotal: isBoda, ev: isBoda ? "Boda" : ev, total, waiters, freight, dist: dist.n };
       $("s-event").textContent = name;
       $("s-guests").textContent = n;
       $("s-tables").textContent = c.tables;
@@ -508,20 +600,24 @@
       $("s-buffet").textContent = isBoda && !buffetOn ? "No incluido" : n + " × " + money(W.buffet) + " = " + money(buffet);
       $("adj-row").hidden = !isBoda || adj === 0;
       $("s-adj").textContent = money(adj);
-      $("s-mode").textContent = isBoda ? (pkg ? "Paquete completo" : "Cotización personalizada") : "Fase 10: solo Boda";
+      $("s-mode").textContent = isBoda ? (pkg ? "Paquete completo" : "Cotización personalizada") : "Solo Boda y Graduaciones";
       $("s-note").textContent = isBoda
         ? (pkg ? "Paquete completo: " + money(W.pkg) + " para 100 invitados, ajustado al aforo." : "Cotización personalizada: el total refleja los servicios marcados.")
-        : "El total final se calcula en esta fase solo para Boda.";
+        : "El total final se calcula solo para Boda y Graduaciones.";
       $("pkg-hint").textContent = !isBoda ? "Disponible al elegir Boda."
         : pkg ? "Todos los servicios base incluidos: " + money(W.pkg) + " para 100 invitados."
         : "Cotización personalizada: marca o desmarca los servicios que desees.";
+      applyGrad(ev === "Graduaciones", freight, dist);
     }
 
     function update() {
       const ev = $("event").value, isBoda = ev === "Boda";
       $("other-wrap").hidden = ev !== OTHER;
+      const isGrad = ev === "Graduaciones";
       $("boda").hidden = !isBoda;
-      $("soon").hidden = !ev || isBoda || ev === OTHER;
+      $("grad").hidden = !isGrad;
+      $("guests-wrap").hidden = isGrad;
+      $("soon").hidden = !ev || isBoda || isGrad || ev === OTHER;
       $("pkg").disabled = !isBoda;
       calc();
     }
@@ -600,7 +696,7 @@
       $("phone").value = clone ? "" : r.phone || "";
       $("notes").value = clone ? "" : r.notes || "";
       $("date").value = clone ? "" : r.date || "";
-      $("event").value = st.event;
+      $("event").value = st.event === "Promoción" ? "Graduaciones" : st.event;
       $("other").value = st.other || "";
       $("guests").value = st.guests;
       update();                                     // muestra u oculta las secciones del evento
@@ -615,6 +711,7 @@
       $("district").value = st.dist || "0";
       $("freight").value = st.freight || 0;
       $("freight-wrap").hidden = DISTRICTS[$("district").value].fee !== null;
+      if (st.grad) setGradState(st.grad);
       calc();
       $("save-msg").textContent = clone ? "Cotización clonada. Completa los datos del nuevo cliente." : "Cotización cargada: " + r.name + ".";
       if (clone) { $("name").focus({ preventScroll: true }); toast("📋 Cotización clonada: ingresa los datos del nuevo cliente."); }
@@ -627,7 +724,12 @@
       if (!ev) { msg.textContent = "Selecciona el tipo de evento para guardar."; $("event").focus(); return; }
       calc();
       const items = [];
-      if (last.isBoda) {
+      if (last.grad) {
+        gradGroups(last.g).forEach((g) => g.items.forEach((i) => items.push({ sec: g.title, t: i.name, a: 0, sel: i.lines.join("; ") })));
+        items.push({ sec: "Cálculo automático", t: "Alumnos: " + last.g.students + " × tarifa por alumno", a: last.g.sub, sel: "" });
+        if (last.g.subC) items.push({ sec: "Cálculo automático", t: "Cubiertos adicionales (" + last.g.covers + ")", a: last.g.subC, sel: "" });
+        if (last.freight) items.push({ sec: "Cálculo automático", t: "Movilidad a " + last.dist, a: last.freight, sel: "" });
+      } else if (last.isBoda) {
         refs.forEach((r) => { if (r.cb.checked) items.push({ sec: r.sec, t: r.it.t, a: r.a, sel: chosen(r) }); });
         items.push({ sec: "Cálculo automático", t: "Mozos (" + ctxOf(last.n).waiters + ")", a: last.waiters, sel: "" });
         if (adj) items.push({ sec: "Cálculo automático", t: "Ajuste de paquete", a: adj, sel: "" });
@@ -640,9 +742,9 @@
         name, phone: $("phone").value.trim(), notes: $("notes").value.trim(),
         event: ev === OTHER ? ($("other").value.trim() || "Otro evento") : ev,
         date: $("date").value, guests: last.n,
-        total: last.isBoda ? last.total : null,
+        total: last.hasTotal ? last.total : null,
         items,
-        state: { event: ev, other: $("other").value, guests: $("guests").value, pkg, dist: $("district").value, freight: $("freight").value,
+        state: { event: ev, other: $("other").value, guests: $("guests").value, pkg, dist: $("district").value, freight: $("freight").value, grad: gradState(),
                  checks: refs.map((r) => r.cb.checked), choices: refs.map(chosen) }
       };
       const list = readH();
@@ -720,6 +822,257 @@
       toast((await copyText(text)) ? "✅ Redes copiadas. Reemplaza los enlaces al pegar." : "No se pudo copiar. Inténtalo de nuevo.");
     });
 
+    // Fase 13: Paquete de Graduación 2026 (tarifa por alumno según día y rango)
+    const GRAD_COVER = 50;
+    const GRAD_RANGES = ["10 a 14 alumnos", "15 a 19 alumnos", "20 a 24 alumnos", "25 a más alumnos"];
+    const GRAD_DAYS = [
+      { n: "Lunes a Jueves", rates: [810, 700, 680, 650] },
+      { n: "Viernes o Domingo", rates: [880, 730, 700, 680] },
+      { n: "Sábados (Noviembre / Diciembre)", rates: [950, 770, 750, 700] }
+    ];
+    const MENU_INI = ["Pollo a la brasa 1/8", "Nuggets de pollo (6 unidades) con papas fritas"];
+    const GALA = [["Plato de fondo", "g-plato", ["Asado de carne", "Pechuga a la plancha", "Enrollado de pollo", "Pollo al horno", "Chuleta a la plancha"]],
+                  ["Guarnición", "g-guar", ["Arroz blanco", "Arroz con choclo", "Arroz a la Jardinera"]],
+                  ["Ensalada", "g-ens", ["Ensalada blanca", "Ensalada rusa", "Ensalada primavera", "Ensalada mixta"]]];
+    const gradIncludes = (grade) => [
+      { title: "Local y personal", items: ["Salón de recepciones de 600 m² (Av. Ferrocarril y Av. Imperial – Santa Anita), menaje completo puesto en mesa", "1 coordinador(a), 2 cadetes al ingreso, mozos según la cantidad de personas, personal de seguridad y servicio de cocina"] },
+      { title: "Decoración", items: ["Entrada iluminada al ingreso del local y alfombra roja", "Espacios selfis, backing diseñado para la ocasión (pared principal), nombre de la promoción, bombé y decoración de techo con araña colonial de cristal",
+        "Mesas enumeradas para cada familia, mesa de honor para autoridades, sillas Tiffany doradas, sillón vintage familiar Luis XV y arreglos florales para cada mesa", "Cuadro de bienvenida a los graduados"] },
+      { title: "Equipos y animación", items: ["Equipo de sonido y DJ profesional, luces LED, micrófonos inalámbricos y 2 cartuchos de chispas frías",
+        "Maestro de ceremonia, animación general, " + (grade === "Inicial" ? "show infantil (animadora, 2 bailarines por 1:00 hr)" : "hora loca (3 personajes)") + " y globos pénsiles"] },
+      { title: "Producción audiovisual", items: ["Filmación en Full HD en USB personalizado (incluye clase modelo, ceremonia, cena, show y baile general; entrega a partir del 15 de enero)"] },
+      { title: "Catering y alimentos", items: ["Bebidas: 1 rueda de champagne o vino para el brindis de todos los asistentes, 1 botella de vino por mesa, 1 jarra de gaseosa y 1 jarra de agua mineral por mesa",
+        "Bocaditos: 1 rueda de bocaditos dulces con 4 variedades por persona, 1 rueda de bocaditos salados con 4 variedades por persona, dulces temáticos para graduados con 3 variedades por alumno, y 1 torta personal de un cuarto en queque inglés o choco chip decorado",
+        "Cuadro o anuario de graduación", "Cortesías: 1 mesa decorada para autoridades con 5 pases gratis, 1 botella de vino, y 1 torta + video en archivo para el tutor"] }
+    ];
+    const radioVal = (name) => { const r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; };
+    const chipsHTML = (name, arr) => '<div class="g-chips">' + arr.map((c, i) => '<span class="chip"><input type="radio" name="' + name + '" id="' + name + "-" + i + '" value="' + c + '"' + (i ? "" : " checked") + '><label for="' + name + "-" + i + '">' + c + "</label></span>").join("") + "</div>";
+
+    $("g-day").innerHTML = GRAD_DAYS.map((d, i) => '<option value="' + i + '">' + d.n + "</option>").join("");
+    $("g-ini").innerHTML = '<div class="g-lab">Menú infantil (Inicial): elige una opción</div>' + chipsHTML("g-ini", MENU_INI);
+    $("g-gala").innerHTML = GALA.map(([lab, name, arr]) => '<div class="g-lab">' + lab + "</div>" + chipsHTML(name, arr)).join("");
+
+    function renderGrade() {                        // Inicial: menú infantil; Primaria y Secundaria: cena de gala
+      const g = $("g-grade").value, ini = g === "Inicial";
+      $("g-ini").hidden = !ini;
+      $("g-gala").hidden = ini;
+      $("g-incl").innerHTML = gradIncludes(g).map((sec) => "<h4>" + esc(sec.title) + "</h4><ul>" + sec.items.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>").join("");
+    }
+    function gradCalc() {
+      const students = parseInt($("g-students").value, 10) || 0, covers = Math.max(0, parseInt($("g-covers").value, 10) || 0);
+      const day = GRAD_DAYS[$("g-day").value] || GRAD_DAYS[0];
+      const ri = students >= 25 ? 3 : students >= 20 ? 2 : students >= 15 ? 1 : 0, rate = day.rates[ri];
+      return { students, covers, day, rate, range: GRAD_RANGES[ri], sub: students * rate, subC: covers * GRAD_COVER, valid: students >= 10 };
+    }
+    function gradGroups(g) {
+      const grade = $("g-grade").value;
+      const groups = [{ title: "Datos del paquete", items: [{ name: "Grado escolar: " + grade, lines: [] }, { name: "Día del evento: " + g.day.n, lines: [] }] }];
+      gradIncludes(grade).forEach((sec) => groups.push({ title: sec.title, items: sec.items.map((t) => ({ name: t, lines: [] })) }));
+      groups.push({ title: "Cena", items: [grade === "Inicial"
+        ? { name: "Menú infantil", lines: ["Selección: " + radioVal("g-ini")] }
+        : { name: "Cena de gala", lines: GALA.map(([lab, name]) => lab + ": " + radioVal(name)) }] });
+      if (g.covers > 0) groups.push({ title: "Servicios adicionales", items: [{ name: "Cubiertos adicionales", lines: ["Cantidad: " + g.covers] }] });
+      return groups;
+    }
+    function collectGrad() {
+      const groups = gradGroups(last.g), evD = parseD($("date").value);
+      groups.push({ title: "Ubicación y movilidad", items: [{ name: last.dist === "Santa Anita" ? "Evento en nuestro local, Santa Anita" : "Evento en " + last.dist + " (incluye movilidad y flete)", lines: [] }] });
+      return { name: $("name").value.trim(), phone: $("phone").value.trim(), ev: "Graduaciones", dateTxt: evD ? fmtD(evD) : "Por definir", n: last.n, nWord: "alumnos",
+               total: last.total, pp: payPlan(last.total, evD), pkg: "Paquete de Graduación 2026", groups };
+    }
+    const gradState = () => ({ grade: $("g-grade").value, day: $("g-day").value, students: $("g-students").value, covers: $("g-covers").value,
+      ini: radioVal("g-ini"), plato: radioVal("g-plato"), guar: radioVal("g-guar"), ens: radioVal("g-ens") });
+    function setGradState(g) {
+      $("g-grade").value = g.grade; $("g-day").value = g.day; $("g-students").value = g.students; $("g-covers").value = g.covers;
+      [["g-ini", g.ini], ["g-plato", g.plato], ["g-guar", g.guar], ["g-ens", g.ens]].forEach(([n, v]) => {
+        const r = Array.from(document.querySelectorAll('input[name="' + n + '"]')).find((x) => x.value === v);
+        if (r) r.checked = true;
+      });
+      renderGrade();
+      calc();
+    }
+    function resetGrad() {
+      $("g-grade").value = "Primaria"; $("g-day").value = "0"; $("g-students").value = ""; $("g-covers").value = 0;
+      ["g-ini", "g-plato", "g-guar", "g-ens"].forEach((n) => { const f = document.querySelector('input[name="' + n + '"]'); if (f) f.checked = true; });
+      renderGrade();
+    }
+
+    function applyGrad(isGrad, freight, dist) {     // ajusta el panel flotante según el evento
+      document.querySelectorAll(".r-b").forEach((el) => { el.hidden = isGrad; });
+      document.querySelectorAll(".r-g").forEach((el) => { el.hidden = !isGrad; });
+      $("l-guests").textContent = isGrad ? "Alumnos" : "Invitados";
+      $("s-top-note").textContent = "";
+      if (!isGrad) return;
+      const g = gradCalc(), total = g.sub + g.subC + freight;
+      $("s-guests").textContent = g.students || "—";
+      $("s-grade").textContent = $("g-grade").value;
+      $("s-day").textContent = g.day.n;
+      $("s-rate").textContent = g.valid ? money(g.rate) : "—";
+      $("s-subs").textContent = g.valid ? g.students + " × " + money(g.rate) + " = " + money(g.sub) : "—";
+      $("s-subc").textContent = g.covers + " × " + money(GRAD_COVER) + " = " + money(g.subC);
+      $("s-total").textContent = g.valid ? money(total) : "—";
+      $("s-top-note").textContent = g.valid ? "Precio por alumno: " + money(g.rate) : "";
+      $("s-mode").textContent = "Paquete de Graduación 2026";
+      $("s-note").textContent = g.valid ? "Precio final = alumnos × tarifa + cubiertos adicionales" + (freight ? " + movilidad." : ".") : "Ingresa 10 alumnos o más para calcular la tarifa.";
+      $("g-rate").textContent = g.valid ? "Tarifa aplicada: " + money(g.rate) + " por alumno (" + g.range + ", " + g.day.n + ")." : "La tarifa oficial inicia en 10 alumnos.";
+      pay(g.valid ? total : null);
+      last = { n: g.students, ev: "Graduaciones", grad: true, g, hasTotal: g.valid, total, waiters: 0, freight, dist: dist.n };
+    }
+    $("g-grade").addEventListener("change", () => { renderGrade(); calc(); });
+    $("g-day").addEventListener("change", calc);
+    $("g-students").addEventListener("input", calc);
+    $("g-covers").addEventListener("input", calc);
+    renderGrade();
+
+    // Fase 12: trabajadores, asignaciones y pagos del personal (localStorage)
+    try { localStorage.removeItem("dfiesta_auth"); localStorage.removeItem("dfiesta_session"); sessionStorage.removeItem("dfiesta_session"); } catch (e) {}   // limpia restos del antiguo acceso con contraseña
+    const WK_KEY = "dfiesta_workers_v1", AS_KEY = "dfiesta_assign_v1";
+    const SEED = [["Tomayo", "Seguridad", "992003575"], ["Marko", "Cadetes", "904428910"], ["Jhair", "Sonido, luces y DJ", "970809664"], ["Ramses", "Foto y Video", "949000592"],
+      ["Michel", "Barman", "995543575"], ["Antony", "Provedor de Mozos", "914095843"], ["Hanses", "Ceremonia", "983405611"], ["Carlos", "Mozo 1", "932007633"],
+      ["Jose Carlos", "Mozo 2", "933370263"], ["Asia", "Hora Loca", "923404066"], ["Leidy", "Show Infantil", "992430916"]];
+    const PAY_STATES = [["pendiente", "🔴 Pendiente de Pago"], ["adelanto", "🟡 Adelanto Entregado"], ["pagado", "🟢 Pagado Total"]];
+    const wf = { worker: "all", event: "all", pend: false };
+    let editId = null;
+
+    const readJ = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    const writeJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    function readW() {                              // primera vez (sin datos): precarga los 11 trabajadores habituales
+      let w = readJ(WK_KEY);
+      if (!Array.isArray(w)) { w = SEED.map(([name, role, phone]) => ({ id: uid(), name, role, phone, rate: "", pay: "", notes: "" })); writeJ(WK_KEY, w); }
+      return w;
+    }
+    const readA = () => { const a = readJ(AS_KEY); return Array.isArray(a) ? a : []; };
+    const waNum = (p) => { const d = String(p || "").replace(/\D/g, "").replace(/^0+/, ""); return !d ? "" : d.startsWith("51") && d.length >= 11 ? d : "51" + d; };
+    const evLabel = (h) => (h.date ? fmtD(parseD(h.date)) : "Sin fecha") + " – " + h.name + " (" + (h.event || "Evento") + ")";
+    const optsOf = (arr, all) => (all ? '<option value="all">' + all + "</option>" : "") + arr.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + "</option>").join("");
+    const setOpts = (id, html, keep) => { const el = $(id), prev = el.value; el.innerHTML = html; if (keep && [...el.options].some((o) => o.value === prev)) el.value = prev; };
+
+    function renderWk() {
+      const w = readW(), h = readH().slice().sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+      const wOpts = w.map((x) => [x.id, x.name + " - " + x.role]), eOpts = h.map((x) => [x.id, evLabel(x)]);
+      setOpts("as-worker", w.length ? optsOf(wOpts) : '<option value="">Agrega un trabajador primero</option>', true);
+      setOpts("as-event", h.length ? optsOf(eOpts) : '<option value="">Guarda una cotización en el historial primero</option>', true);
+      setOpts("f-worker", optsOf(wOpts, "Todos los trabajadores"), true);
+      setOpts("f-event", optsOf(eOpts, "Todos los eventos"), true);
+      wf.worker = $("f-worker").value;
+      wf.event = $("f-event").value;
+      $("wk-count").textContent = w.length;
+      $("wk-body").innerHTML = w.map((x) =>
+        '<tr data-id="' + x.id + '"><td><b>' + esc(x.name) + "</b></td><td>" + esc(x.role) + "</td><td>" + esc(x.phone) + '</td><td class="num">' + (x.rate !== "" && x.rate != null ? money(x.rate) : "—") +
+        "</td><td>" + esc(x.pay || "—") + '</td><td class="nt" title="' + esc(x.notes || "") + '">' + esc(x.notes || "—") + '</td><td class="act">' +
+        (waNum(x.phone) ? '<a class="mini wa" href="https://wa.me/' + waNum(x.phone) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : "") +
+        '<button type="button" class="mini" data-act="edit">Editar</button><button type="button" class="mini danger" data-act="del">Eliminar</button></td></tr>').join("");
+      renderAssign();
+    }
+
+    function renderAssign() {
+      const wm = {}, hm = {};
+      readW().forEach((x) => { wm[x.id] = x; });
+      readH().forEach((x) => { hm[x.id] = x; });
+      const all = readA();
+      const list = all.filter((r) => (wf.worker === "all" || r.workerId === wf.worker) && (wf.event === "all" || r.eventId === wf.event) && (!wf.pend || r.status !== "pagado"));
+      $("as-count").textContent = list.length === all.length ? all.length : list.length + " de " + all.length;
+      $("as-empty").hidden = all.length > 0;
+      $("as-none").hidden = !(all.length > 0 && list.length === 0);
+      $("as-wrap").hidden = list.length === 0;
+      $("f-pend").setAttribute("aria-pressed", String(wf.pend));
+      $("as-body").innerHTML = list.map((r) => {
+        const x = wm[r.workerId], ev = hm[r.eventId];
+        return '<tr data-id="' + r.id + '"><td><b>' + esc(x ? x.name : "Trabajador eliminado") + "</b><br><small>" + esc(x ? x.role : "") + "</small></td><td>" + esc(ev ? evLabel(ev) : "Evento eliminado") +
+          '</td><td class="num">' + money(r.amount) + '</td><td><select class="st" data-st="' + r.status + '" aria-label="Estado de pago">' +
+          PAY_STATES.map(([v, l]) => '<option value="' + v + '"' + (v === r.status ? " selected" : "") + ">" + l + "</option>").join("") + '</select></td><td class="act">' +
+          (r.status !== "pagado" ? '<button type="button" class="mini" data-act="paid">✅ Marcar Pagado</button>' : "") + '<button type="button" class="mini danger" data-act="del">Eliminar</button></td></tr>';
+      }).join("");
+    }
+
+    function resetWkForm() {
+      $("wk-form").reset();
+      editId = null;
+      $("wk-title").textContent = "Agregar trabajador";
+      $("wk-save").textContent = "Guardar trabajador";
+      $("wk-cancel").hidden = true;
+    }
+
+    $("tab-wk").addEventListener("click", () => showTab("wk"));
+    $("wk-cancel").addEventListener("click", resetWkForm);
+    $("wk-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("wk-name").value.trim();
+      if (!name) { toast("Escribe el nombre del trabajador."); $("wk-name").focus(); return; }
+      const rec = { name, role: $("wk-role").value.trim(), phone: $("wk-phone").value.trim(), rate: $("wk-rate").value.trim(), pay: $("wk-pay").value.trim(), notes: $("wk-notes").value.trim() };
+      const w = readW(), editing = editId, i = w.findIndex((x) => x.id === editId);
+      if (editing && i >= 0) w[i] = Object.assign({}, w[i], rec); else w.push(Object.assign({ id: uid() }, rec));
+      writeJ(WK_KEY, w);
+      resetWkForm();
+      renderWk();
+      toast(editing ? "Trabajador actualizado." : "Trabajador agregado.");
+    });
+
+    $("wk-body").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const id = b.closest("tr").dataset.id, w = readW(), x = w.find((y) => y.id === id);
+      if (!x) return;
+      if (b.dataset.act === "edit") {
+        editId = id;
+        $("wk-name").value = x.name; $("wk-role").value = x.role; $("wk-phone").value = x.phone;
+        $("wk-rate").value = x.rate; $("wk-pay").value = x.pay; $("wk-notes").value = x.notes;
+        $("wk-title").textContent = "Editar trabajador";
+        $("wk-save").textContent = "Guardar cambios";
+        $("wk-cancel").hidden = false;
+        $("wk-form").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+        $("wk-name").focus({ preventScroll: true });
+      } else if (confirm("¿Eliminar a " + x.name + " del directorio? También se borrarán sus asignaciones.")) {
+        writeJ(WK_KEY, w.filter((y) => y.id !== id));
+        writeJ(AS_KEY, readA().filter((r) => r.workerId !== id));
+        if (editId === id) resetWkForm();
+        renderWk();
+        toast("Trabajador eliminado.");
+      }
+    });
+
+    $("as-worker").addEventListener("change", () => {          // propone la tarifa referencial como monto acordado
+      const x = readW().find((y) => y.id === $("as-worker").value);
+      if (x && x.rate !== "") $("as-amount").value = x.rate;
+    });
+    $("as-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const wid = $("as-worker").value, eid = $("as-event").value, amount = parseFloat($("as-amount").value);
+      if (!wid) { toast("Agrega y selecciona un trabajador."); return; }
+      if (!eid) { toast("Selecciona un evento del historial."); return; }
+      if (isNaN(amount) || amount < 0) { toast("Ingresa un monto acordado válido."); $("as-amount").focus(); return; }
+      const a = readA();
+      a.unshift({ id: uid(), workerId: wid, eventId: eid, amount, status: $("as-status").value, createdAt: new Date().toISOString() });
+      writeJ(AS_KEY, a);
+      $("as-amount").value = "";
+      renderAssign();
+      toast("Asignación guardada.");
+    });
+
+    $("as-body").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const id = b.closest("tr").dataset.id, a = readA(), r = a.find((x) => x.id === id);
+      if (!r) return;
+      if (b.dataset.act === "paid") { r.status = "pagado"; writeJ(AS_KEY, a); renderAssign(); toast("Marcado como Pagado Total."); }
+      else if (confirm("¿Eliminar esta asignación?")) { writeJ(AS_KEY, a.filter((x) => x.id !== id)); renderAssign(); toast("Asignación eliminada."); }
+    });
+    $("as-body").addEventListener("change", (e) => {
+      const sel = e.target.closest("select.st");
+      if (!sel) return;
+      const a = readA(), r = a.find((x) => x.id === sel.closest("tr").dataset.id);
+      if (!r) return;
+      r.status = sel.value;
+      writeJ(AS_KEY, a);
+      renderAssign();
+      toast("Estado de pago actualizado.");
+    });
+
+    $("f-worker").addEventListener("change", () => { wf.worker = $("f-worker").value; renderAssign(); });
+    $("f-event").addEventListener("change", () => { wf.event = $("f-event").value; renderAssign(); });
+    $("f-pend").addEventListener("click", () => { wf.pend = !wf.pend; renderAssign(); });
+
     // Fase 8: nueva cotización en un clic
     function newQuote() {
       ["name", "phone", "date", "other", "notes"].forEach((id) => { $(id).value = ""; });
@@ -735,6 +1088,7 @@
       });
       pkg = true;
       $("pkg").checked = true;
+      resetGrad();
       update();
       $("save-msg").textContent = "";
       $("doc-msg").textContent = "";
@@ -752,17 +1106,15 @@
     let calY = now.getFullYear(), calM = now.getMonth();
 
     function showTab(which) {
-      const cal = which === "cal", view = cal ? $("view-cal") : $("view-cot");
-      $("view-cot").hidden = cal;
-      $("view-cal").hidden = !cal;
-      $("tab-cot").classList.toggle("on", !cal);
-      $("tab-cal").classList.toggle("on", cal);
-      $("tab-cot").setAttribute("aria-selected", String(!cal));
-      $("tab-cal").setAttribute("aria-selected", String(cal));
-      view.classList.remove("fade");
-      void view.offsetWidth;
-      view.classList.add("fade");
-      if (cal) renderCal();
+      ["cot", "cal", "wk"].forEach((k) => {
+        const on = k === which, v = $("view-" + k), t = $("tab-" + k);
+        v.hidden = !on;
+        t.classList.toggle("on", on);
+        t.setAttribute("aria-selected", String(on));
+        if (on) { v.classList.remove("fade"); void v.offsetWidth; v.classList.add("fade"); }
+      });
+      if (which === "cal") renderCal();
+      if (which === "wk") renderWk();
       window.scrollTo(0, 0);
     }
 
@@ -875,12 +1227,12 @@
       const name = $("name").value.trim();
       if (!name) { toast("Escribe el nombre del contratante para copiar el resumen."); $("name").focus(); return; }
       calc();
-      if (!last.isBoda) { toast("El resumen con total está disponible para Boda en esta fase."); return; }
+      if (!last.hasTotal) { toast("Completa los datos de una Boda o de Graduaciones (10 alumnos o más) para copiar el resumen."); return; }
       const evD = parseD($("date").value), pp = payPlan(last.total, evD);
       const text = "¡Hola " + name + "! Te comparto el resumen de tu cotización en D'Fiesta:\n" +
-        "📅 Evento: Boda\n" +
+        "📅 Evento: " + last.ev + "\n" +
         "🗓️ Fecha: " + (evD ? fmtD(evD) : "Por definir") + "\n" +
-        "👥 Invitados: " + last.n + "\n" +
+        (last.grad ? "👥 Alumnos: " : "👥 Invitados: ") + last.n + "\n" +
         "💰 Total: " + money(last.total) + "\n" +
         "📌 1er adelanto (reserva de fecha): " + money(pp.p1) + "\n" +
         "📌 2do adelanto (15 días antes): " + money(pp.p2) + "\n" +
@@ -898,8 +1250,9 @@
       const msg = $("doc-msg"), name = $("name").value.trim();
       if (!name) { msg.textContent = "Escribe el nombre del contratante (al inicio de la página)."; $("name").focus(); return null; }
       calc();
-      if (!last.isBoda) { msg.textContent = "Los documentos están disponibles para Boda en esta fase."; return null; }
+      if (!last.hasTotal) { msg.textContent = "Completa los datos de una Boda o de Graduaciones (10 alumnos o más) para generar el documento."; return null; }
       msg.textContent = "";
+      if (last.grad) return collectGrad();
       const c = ctxOf(last.n), groups = [];
       SECTIONS.forEach((sec) => {
         const items = [];
@@ -930,7 +1283,7 @@
       const body = d.groups.map((g) => '<div class="pdf-h">' + esc(g.title) + "</div>" + g.items.map((i) =>
         '<div class="pdf-item"><span class="pdf-dot"></span><div>' + esc(i.name) + i.lines.map((l) => '<span class="pdf-sub">' + esc(l) + "</span>").join("") + "</div></div>").join("")).join("");
       return '<div class="pdf-doc">' + letterhead("Proforma") +
-        '<div class="pdf-client">' + cell("CONTRATANTE", d.name, 1) + cell("TELÉFONO", d.phone || "No indicado", 1) + cell("TIPO DE EVENTO", d.ev) + cell("FECHA DEL EVENTO", d.dateTxt) + cell("CANTIDAD DE INVITADOS", d.n) + "</div>" +
+        '<div class="pdf-client">' + cell("CONTRATANTE", d.name, 1) + cell("TELÉFONO", d.phone || "No indicado", 1) + cell("TIPO DE EVENTO", d.ev) + cell("FECHA DEL EVENTO", d.dateTxt) + cell(d.nWord === "alumnos" ? "CANTIDAD DE ALUMNOS" : "CANTIDAD DE INVITADOS", d.n) + "</div>" +
         body +
         '<div class="pdf-h">Condiciones de pago</div><div class="pdf-pay">' +
           "<div><span>1er adelanto: reserva de fecha<small>Se abona el mismo día que se separa la fecha del evento</small></span><b>" + money(d.pp.p1) + "</b></div>" +
@@ -949,7 +1302,7 @@
         "<p><b>EL PRESTADOR:</b> D’Fiesta - Decoraciones y Buffets, con domicilio en " + esc(ADDRESS) + (coPhone() ? ", teléfono " + esc(coPhone()) : "") + ".</p>" +
         "<p><b>EL CONTRATANTE:</b> " + esc(d.name) + ", teléfono " + esc(d.phone || "No indicado") + ". Fecha del evento: " + esc(d.dateTxt) + ".</p>" +
         '<div class="ct-h">CLÁUSULA 2: OBJETO DEL SERVICIO</div>' +
-        "<p>EL PRESTADOR se obliga a brindar los servicios para el evento de tipo <b>" + esc(d.ev) + "</b>, para <b>" + d.n + "</b> invitados, bajo la modalidad de <b>" + esc(d.pkg) + "</b>, que comprende:</p>" + objeto +
+        "<p>EL PRESTADOR se obliga a brindar los servicios para el evento de tipo <b>" + esc(d.ev) + "</b>, para <b>" + d.n + "</b> " + (d.nWord || "invitados") + ", bajo la modalidad de <b>" + esc(d.pkg) + "</b>, que comprende:</p>" + objeto +
         '<div class="ct-h">CLÁUSULA 3: MONTO Y FORMA DE PAGO</div>' +
         "<p>El costo total del servicio es de <b>" + money(d.total) + "</b>. El pago se realiza en tres partes: (1) <b>1er adelanto de reserva de fecha: " + money(d.pp.p1) + "</b>, el mismo día de la reserva; (2) <b>2do adelanto: " + money(d.pp.p2) + "</b>, " + esc(d.pp.d2Txt.toLowerCase()) + ", con lo que se completa el 50% del total; y (3) <b>saldo final: " + money(d.pp.p3) + "</b>, equivalente al 50% restante, el día del evento.</p>" +
         "<p>Los adelantos abonados constituyen seña de reserva y <b>no son reembolsables</b> en caso de cancelación por parte del CONTRATANTE.</p>" +
@@ -995,7 +1348,7 @@
       if (!d) return;
       const short = (t) => t.split(/[,(]/)[0].trim();
       const text = ["*D’Fiesta - Decoraciones y Buffets*", "*Proforma de " + d.ev + "*", "",
-        "Contratante: " + d.name, "Fecha del evento: " + d.dateTxt, "Invitados: " + d.n, "", "*Servicios incluidos:*"]
+        "Contratante: " + d.name, "Fecha del evento: " + d.dateTxt, (d.nWord === "alumnos" ? "Alumnos: " : "Invitados: ") + d.n, "", "*Servicios incluidos:*"]
         .concat(d.groups.map((g) => "• " + g.title + ": " + g.items.map((i) => short(i.name)).join(", ")))
         .concat(["", "*Costo total: " + money(d.total) + "*", "1er adelanto (reserva de fecha): " + money(d.pp.p1), "2do adelanto (" + d.pp.d2Txt.toLowerCase() + "): " + money(d.pp.p2),
           "3er pago, saldo final (el día del evento): " + money(d.pp.p3), "", "Gracias por confiar en D’Fiesta." + (coPhone() ? " Tel. " + coPhone() : "")]).join("\n");
