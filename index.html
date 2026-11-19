@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cotizador D’Fiesta | Fase 13</title>
+  <title>Cotizador D’Fiesta | Fase 14</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -164,6 +164,26 @@
     .pop-warn { margin-top: .4rem; font-size: .85rem; color: #8f2a2a; }
     @media (max-width: 520px) { .tab { flex: 1; padding: .55rem .4rem; font-size: .9rem; line-height: 1.2; } .cell { min-height: 3rem; padding: .25rem; } .cell small { display: none; } }
 
+    /* Eventos */
+    .ev-filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: .75rem; margin-bottom: 1.25rem; }
+    @media (max-width: 760px) { .ev-filters { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .ev-filters { grid-template-columns: 1fr; } }
+    .ev { margin-bottom: 1rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 1rem; }
+    .ev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
+    .ev-head h4 { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 1.5rem; line-height: 1.1; }
+    .ev-meta { color: var(--muted); font-size: .9rem; }
+    .ev .grid { margin-top: 1rem; }
+    .ev label.f input, .ev label.f select { margin-top: .3rem; }
+    .ev-row { display: grid; grid-template-columns: auto 1fr; gap: .75rem; align-items: center; }
+    .ev-check { display: inline-flex; align-items: center; gap: .5rem; font-size: .92rem; cursor: pointer; }
+    .ev-check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+    .ev-lab { display: block; font-size: .92rem; color: var(--muted); }
+    .ev-total { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 1.7rem; color: var(--accent); line-height: 1.2; }
+    .ev-pay { margin-top: 1rem; }
+    .ev-pay > div { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px dashed var(--line); }
+    .ev-pay small { display: block; color: var(--muted); font-size: .82rem; }
+    .ev-pay b { margin-right: .75rem; font-weight: 500; }
+    .ev-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
     /* Graduaciones */
     #grad h3 { margin-top: 2rem; }
     .g-rate { margin: .75rem 0 0; color: var(--accent); font-weight: 500; }
@@ -247,6 +267,7 @@
       <button type="button" role="tab" class="tab on" id="tab-cot" aria-selected="true" aria-controls="view-cot">📊 Cotizador</button>
       <button type="button" role="tab" class="tab" id="tab-cal" aria-selected="false" aria-controls="view-cal">📅 Calendario de Eventos</button>
       <button type="button" role="tab" class="tab" id="tab-wk" aria-selected="false" aria-controls="view-wk">👷 Trabajadores</button>
+      <button type="button" role="tab" class="tab" id="tab-ev" aria-selected="false" aria-controls="view-ev">📅 Eventos</button>
     </div>
   </nav>
 
@@ -255,7 +276,7 @@
       <div class="top-row">
         <div>
           <h1>Cotizador D’Fiesta</h1>
-          <p class="lead">Herramienta interna de cotización, Fase 13.</p>
+          <p class="lead">Herramienta interna de cotización, Fase 14.</p>
         </div>
         <button type="button" class="btn" id="new-quote">➕ Nueva Cotización</button>
       </div>
@@ -446,6 +467,21 @@
         <tbody id="as-body"></tbody>
       </table>
     </div>
+  </section>
+
+  <section class="wk-view" id="view-ev" role="tabpanel" aria-label="Eventos" hidden>
+    <h2>Eventos</h2>
+    <p class="lead">Central de control: consulta y edita los detalles de cada evento guardado.</p>
+    <div class="ev-filters">
+      <div><label class="f" for="ev-q">Buscar</label><input type="search" id="ev-q" placeholder="Contratante, alumno o teléfono" autocomplete="off"></div>
+      <div><label class="f" for="ev-type">Tipo de evento</label><select id="ev-type"></select></div>
+      <div><label class="f" for="ev-status">Estatus</label>
+        <select id="ev-status"><option value="all">Todos</option><option value="cotizado">🟡 Cotizado</option><option value="reservado">🟢 Reservado</option><option value="confirmado">🔵 Confirmado 50%</option><option value="realizado">🟣 Realizado</option><option value="cancelado">🔴 Cancelado</option></select></div>
+      <div><label class="f" for="ev-pay">Estado de pago</label>
+        <select id="ev-pay"><option value="all">Todos</option><option value="none">Sin adelantos abonados</option><option value="partial">Con abonos parciales</option><option value="full">Pagado total</option></select></div>
+    </div>
+    <p class="soon" id="ev-empty" hidden></p>
+    <div id="ev-list"></div>
   </section>
 
   <script>
@@ -822,6 +858,72 @@
       toast((await copyText(text)) ? "✅ Redes copiadas. Reemplaza los enlaces al pegar." : "No se pudo copiar. Inténtalo de nuevo.");
     });
 
+    // Fase 14: pestaña Eventos (edita los registros del historial, misma llave "dfiesta_historial_v1")
+    const exOf = (r) => r.extra || {};
+    const paidCount = (r) => { const p = exOf(r).paid || {}; return (p.p1 ? 1 : 0) + (p.p2 ? 1 : 0) + (p.p3 ? 1 : 0); };
+    const pick = (v, d) => (v === undefined || v === null || v === "" ? d : v);
+
+    function cardHTML(r) {
+      const g = r.state && r.state.grad, isG = r.event === "Graduaciones" && !!g, ex = exOf(r), paid = ex.paid || {};
+      const students = pick(ex.students, isG ? g.students : r.guests), covers = pick(ex.covers, isG ? g.covers : 0);
+      const pp = r.total == null ? null : payPlan(r.total, parseD(r.date));
+      const chk = (k, on) => '<input type="checkbox" data-k="' + k + '"' + (on ? " checked" : "") + ">";
+      const pay = (k, label, sub, amt) => "<div><span>" + label + "<small>" + sub + '</small></span><span><b>' + money(amt) + '</b><label class="ev-check">' + chk(k, paid[k]) + "Abonado</label></span></div>";
+      const txt = (k, v, ph) => '<input type="text" data-k="' + k + '" maxlength="80" value="' + esc(v || "") + '" placeholder="' + esc(ph || "") + '">';
+      return '<article class="ev" data-id="' + esc(r.id) + '"><div class="ev-head"><div><h4>' + esc(r.name) + '</h4><div class="ev-meta">' + esc(r.event || "—") + (isG ? " – " + esc(g.grade) : "") + " - Tel. " + esc(r.phone || "No indicado") + "</div></div>" +
+        '<label class="f">Estatus<select data-k="status">' + STATUS.map(([v, l]) => '<option value="' + v + '"' + (v === (r.status || "cotizado") ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label></div>" +
+        '<div class="grid">' +
+          '<label class="f wide">Nombre del alumno / representante de la promoción' + txt("rep", ex.rep, r.name) + "</label>" +
+          '<label class="f">' + (isG ? "Cantidad de alumnos" : "Cantidad de invitados") + '<input type="number" min="0" data-k="students" value="' + esc(students) + '"></label>' +
+          '<label class="f">Cubiertos adicionales<input type="number" min="0" data-k="covers" value="' + esc(covers) + '"></label>' +
+          '<label class="f wide">Número de mesa / ubicación en el salón' + txt("tableNo", ex.tableNo) + "</label>" +
+          '<div class="wide ev-row"><label class="ev-check">' + chk("cuadroOk", ex.cuadroOk) + "Cuadro listo</label>" + txt("cuadroNote", ex.cuadroNote, "Detalle del cuadro de graduación") + "</div>" +
+          '<div class="wide ev-row"><label class="ev-check">' + chk("anuarioOk", ex.anuarioOk) + "Anuario listo</label>" + txt("anuarioNote", ex.anuarioNote, "Detalle de entrega del anuario") + "</div>" +
+          '<label class="f">Fecha del evento<input type="date" data-k="date" value="' + esc(r.date || "") + '"></label>' +
+          '<div><span class="ev-lab">Monto total</span><div class="ev-total">' + (r.total == null ? "—" : money(r.total)) + "</div></div>" +
+        "</div>" +
+        '<div class="ev-pay">' + (pp ? pay("p1", "1er adelanto: reserva de fecha", "Al separar la fecha", pp.p1) + pay("p2", "2do adelanto", pp.d2Txt, pp.p2) + pay("p3", "3er pago: saldo final", "El día del evento", pp.p3)
+          : '<p class="hint">Este evento no tiene un monto total calculado.</p>') + "</div>" +
+        '<div class="ev-actions"><button type="button" class="btn" data-act="save">Guardar Cambios</button><button type="button" class="btn ghost" data-act="load">Abrir en el cotizador</button></div></article>';
+    }
+
+    function renderEv() {
+      const all = readH();
+      const types = Array.from(new Set(all.map((r) => r.event).filter(Boolean)));
+      setOpts("ev-type", '<option value="all">Todos los tipos</option>' + types.map((t) => "<option>" + esc(t) + "</option>").join(""), true);
+      const q = norm($("ev-q").value.trim()), qd = $("ev-q").value.replace(/\D/g, ""), type = $("ev-type").value, st = $("ev-status").value, pf = $("ev-pay").value;
+      const list = all.filter((r) => {
+        const pc = paidCount(r);
+        return (!q || norm(r.name).includes(q) || norm(exOf(r).rep).includes(q) || (qd !== "" && String(r.phone || "").replace(/\D/g, "").includes(qd))) &&
+          (type === "all" || r.event === type) && (st === "all" || (r.status || "cotizado") === st) &&
+          (pf === "all" || (pf === "none" ? pc === 0 : pf === "partial" ? pc > 0 && pc < 3 : pc === 3));
+      }).sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+      $("ev-empty").hidden = list.length > 0;
+      $("ev-empty").textContent = all.length ? "Ningún evento coincide con los filtros." : "Aún no hay eventos guardados. Guarda una cotización desde el cotizador.";
+      $("ev-list").innerHTML = list.map(cardHTML).join("");
+    }
+
+    $("tab-ev").addEventListener("click", () => showTab("ev"));
+    ["ev-type", "ev-status", "ev-pay"].forEach((id) => $(id).addEventListener("change", renderEv));
+    $("ev-q").addEventListener("input", renderEv);
+    $("ev-list").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-act]");
+      if (!b) return;
+      const card = b.closest(".ev"), list = readH(), rec = list.find((x) => x.id === card.dataset.id);
+      if (!rec) return;
+      if (b.dataset.act === "load") { loadRec(rec); showTab("cot"); return; }
+      const f = {};
+      card.querySelectorAll("[data-k]").forEach((el) => { f[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; });
+      const num = (v) => (v === "" ? "" : Math.max(0, parseInt(v, 10) || 0));
+      rec.date = f.date;
+      rec.status = f.status;
+      rec.extra = { rep: f.rep.trim(), tableNo: f.tableNo.trim(), students: num(f.students), covers: num(f.covers),
+        cuadroOk: f.cuadroOk, cuadroNote: f.cuadroNote.trim(), anuarioOk: f.anuarioOk, anuarioNote: f.anuarioNote.trim(),
+        paid: { p1: !!f.p1, p2: !!f.p2, p3: !!f.p3 } };
+      if (writeH(list)) { renderEv(); renderH(); renderCal(); toast("✅ Cambios guardados."); }
+      else toast("No se pudieron guardar los cambios.");
+    });
+
     // Fase 13: Paquete de Graduación 2026 (tarifa por alumno según día y rango)
     const GRAD_COVER = 50;
     const GRAD_RANGES = ["10 a 14 alumnos", "15 a 19 alumnos", "20 a 24 alumnos", "25 a más alumnos"];
@@ -1106,7 +1208,7 @@
     let calY = now.getFullYear(), calM = now.getMonth();
 
     function showTab(which) {
-      ["cot", "cal", "wk"].forEach((k) => {
+      ["cot", "cal", "wk", "ev"].forEach((k) => {
         const on = k === which, v = $("view-" + k), t = $("tab-" + k);
         v.hidden = !on;
         t.classList.toggle("on", on);
@@ -1115,6 +1217,7 @@
       });
       if (which === "cal") renderCal();
       if (which === "wk") renderWk();
+      if (which === "ev") renderEv();
       window.scrollTo(0, 0);
     }
 
