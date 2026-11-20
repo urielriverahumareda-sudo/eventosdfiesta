@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cotizador D’Fiesta | Fase 14</title>
+  <title>Cotizador D’Fiesta | Fase 16</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -164,11 +164,39 @@
     .pop-warn { margin-top: .4rem; font-size: .85rem; color: #8f2a2a; }
     @media (max-width: 520px) { .tab { flex: 1; padding: .55rem .4rem; font-size: .9rem; line-height: 1.2; } .cell { min-height: 3rem; padding: .25rem; } .cell small { display: none; } }
 
+    /* Respaldo de datos */
+    .tabs-in { flex-wrap: wrap; align-items: center; }
+    .tablist { display: flex; gap: .5rem; flex: 1; min-width: 0; }
+    .bk { display: flex; gap: .4rem; margin-left: auto; }
+    .bk .tab { flex: none; padding: .4rem .8rem; font-size: .82rem; }
+    @media (max-width: 700px) { .tablist { flex: 1 1 100%; } .bk { width: 100%; margin-top: .4rem; } .bk .tab { flex: 1; padding: .5rem .4rem; } }
     /* Eventos */
     .ev-filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: .75rem; margin-bottom: 1.25rem; }
     @media (max-width: 760px) { .ev-filters { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 480px) { .ev-filters { grid-template-columns: 1fr; } }
-    .ev { margin-bottom: 1rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 1rem; }
+    .ev { margin-bottom: .75rem; padding: 0; border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; }
+    .ev-sum { width: 100%; display: grid; grid-template-columns: minmax(0, 2fr) 1fr 1fr 1fr auto; gap: .4rem 1rem; align-items: center; padding: 1rem 1.25rem; border: 0; background: #fff; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+    .ev-sum:hover { background: var(--soft); }
+    .ev-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .ev-sum small { display: block; color: var(--muted); font-size: .85rem; }
+    .ev-chev { color: var(--accent); font-size: .85rem; white-space: nowrap; }
+    .ev-body { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--line); }
+    .st-h { margin: 1.75rem 0 .5rem; font-size: 1.3rem; }
+    .st-form { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr; gap: .6rem; align-items: end; }
+    .st-btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
+    .ev .tbl.compact { min-width: 32rem; }
+    @media (max-width: 700px) {
+      .ev-sum { grid-template-columns: 1fr 1fr; }
+      .ev-s1, .ev-chev { grid-column: 1 / -1; }
+      .st-form { grid-template-columns: 1fr 1fr; }
+    }
+    /* Confirmación */
+    .modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 1.25rem; background: rgba(255, 255, 255, .85); }
+    .modal-card { width: 100%; max-width: 26rem; padding: 1.5rem; background: #fff; border: 1px solid var(--line); border-radius: 1.25rem; box-shadow: 0 12px 40px rgba(42, 37, 48, .18); }
+    .modal-text { margin: 0; font-size: 1.02rem; line-height: 1.5; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
+    .btn.danger-solid { background: #9b2c2c; }
+    @media (max-width: 480px) { .modal-actions .btn { flex: 1; } }
     .ev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
     .ev-head h4 { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 1.5rem; line-height: 1.1; }
     .ev-meta { color: var(--muted); font-size: .9rem; }
@@ -263,11 +291,18 @@
 </head>
 <body>
   <nav class="tabs" aria-label="Secciones">
-    <div class="tabs-in" role="tablist">
+    <div class="tabs-in">
+      <div class="tablist" role="tablist">
       <button type="button" role="tab" class="tab on" id="tab-cot" aria-selected="true" aria-controls="view-cot">📊 Cotizador</button>
       <button type="button" role="tab" class="tab" id="tab-cal" aria-selected="false" aria-controls="view-cal">📅 Calendario de Eventos</button>
       <button type="button" role="tab" class="tab" id="tab-wk" aria-selected="false" aria-controls="view-wk">👷 Trabajadores</button>
       <button type="button" role="tab" class="tab" id="tab-ev" aria-selected="false" aria-controls="view-ev">📅 Eventos</button>
+      </div>
+      <div class="bk">
+        <button type="button" class="tab" id="bk-export" aria-label="Exportar copia de seguridad">📤 Exportar Copia</button>
+        <button type="button" class="tab" id="bk-import" aria-label="Importar copia de seguridad">📥 Importar Copia</button>
+        <input type="file" id="bk-file" accept=".json,application/json" hidden>
+      </div>
     </div>
   </nav>
 
@@ -276,7 +311,7 @@
       <div class="top-row">
         <div>
           <h1>Cotizador D’Fiesta</h1>
-          <p class="lead">Herramienta interna de cotización, Fase 14.</p>
+          <p class="lead">Herramienta interna de cotización, Fase 16.</p>
         </div>
         <button type="button" class="btn" id="new-quote">➕ Nueva Cotización</button>
       </div>
@@ -483,6 +518,16 @@
     <p class="soon" id="ev-empty" hidden></p>
     <div id="ev-list"></div>
   </section>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-text" hidden>
+    <div class="modal-card">
+      <p class="modal-text" id="modal-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="modal-cancel">Cancelar</button>
+        <button type="button" class="btn danger-solid" id="modal-ok">Sí, borrar historial</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -814,14 +859,15 @@
     });
 
     $("h-clear").addEventListener("click", () => {
-      if (confirm("¿Seguro que deseas vaciar todo el historial? Esta acción no se puede deshacer.")) {
-        try { localStorage.removeItem(HKEY); } catch (e) {}
+      askConfirm("⚠️ ¿Estás segura de que deseas borrar todo el historial de cotizaciones? Esta acción no se puede deshacer y eliminará los registros guardados en este dispositivo.", "Sí, borrar historial", () => {
+        try { localStorage.removeItem(HKEY); } catch (e) {}        // solo el historial; trabajadores, pagos y respaldos no se tocan
         hFilter = "all";
         $("h-search").value = "";
         renderH();
         renderCal();
+        renderEv();
         toast("Historial vaciado.");
-      }
+      });
     });
     renderH();
 
@@ -858,19 +904,174 @@
       toast((await copyText(text)) ? "✅ Redes copiadas. Reemplaza los enlaces al pegar." : "No se pudo copiar. Inténtalo de nuevo.");
     });
 
+    // Fase 16: confirmación propia, tarjetas plegables y alumnos de graduación
+    let modalOk = null;
+    const openEv = new Set();                       // ids de eventos con el detalle desplegado
+    function askConfirm(text, okLabel, onOk) {
+      $("modal-text").textContent = text;
+      $("modal-ok").textContent = okLabel;
+      modalOk = onOk;
+      $("modal").hidden = false;
+      $("modal-cancel").focus();                    // el foco inicial queda en la opción segura
+    }
+    const closeModal = () => { $("modal").hidden = true; modalOk = null; };
+    $("modal-cancel").addEventListener("click", closeModal);
+    $("modal-ok").addEventListener("click", () => { const f = modalOk; closeModal(); if (f) f(); });
+    $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("modal").hidden) closeModal(); });
+
+    function sumHTML(r, g, isG) {
+      const open = openEv.has(r.id), st = STATUS.filter((x) => x[0] === (r.status || "cotizado"))[0];
+      return '<button type="button" class="ev-sum" data-act="toggle" aria-expanded="' + open + '"><span class="ev-s1"><b>' + esc(exOf(r).rep || r.name) + "</b><small>" + esc(r.event || "—") + (isG ? " - " + esc(g.grade) : "") +
+        "</small></span><span>" + (r.date ? esc(fmtD(parseD(r.date))) : "Sin fecha") + "</span><span>" + esc(st ? st[1] : "") + "</span><span><b>" + (r.total == null ? "—" : money(r.total)) +
+        '</b></span><span class="ev-chev">' + (open ? "▲ Ocultar detalles" : "▼ Ver detalles") + "</span></button>";
+    }
+
+    function rosterListHTML(r) {
+      const rs = exOf(r).roster || [];
+      if (!rs.length) return '<p class="hint">Aún no hay alumnos registrados.</p>';
+      const cov = rs.reduce((a, x) => a + (x.covers || 0), 0);
+      return '<p class="hint">' + rs.length + (rs.length === 1 ? " alumno" : " alumnos") + ", " + cov + " cubiertos adicionales.</p>" +
+        '<div class="tbl-wrap"><table class="tbl compact"><thead><tr><th>Alumno</th><th class="num">Cubiertos</th><th>Mesa</th><th>Material</th><th>Acciones</th></tr></thead><tbody>' +
+        rs.map((x) => "<tr><td>" + esc(x.name) + '</td><td class="num">' + esc(x.covers || 0) + "</td><td>" + esc(x.table || "—") + "</td><td>" + esc(x.material) +
+          '</td><td class="act"><button type="button" class="mini" data-act="st-edit" data-id="' + esc(x.id) + '">Editar</button><button type="button" class="mini danger" data-act="st-del" data-id="' + esc(x.id) + '">Eliminar</button></td></tr>').join("") +
+        "</tbody></table></div>";
+    }
+
+    function rosterSection(r) {
+      return '<h3 class="st-h">Agregar / Gestionar Alumnos del Evento</h3><div class="st-form">' +
+        '<label class="f">Nombre del alumno<input type="text" data-s="name" maxlength="80" autocomplete="off"></label>' +
+        '<label class="f">Cubiertos adicionales<input type="number" data-s="covers" min="0" value="0" inputmode="numeric"></label>' +
+        '<label class="f">N.º de mesa<input type="text" data-s="table" maxlength="20" autocomplete="off"></label>' +
+        '<label class="f">Entrega / material<select data-s="material"><option>Cuadro</option><option>Anuario</option><option>Ambos</option></select></label>' +
+        '<div class="st-btns"><button type="button" class="btn" data-act="st-add">+ Agregar Alumno</button><button type="button" class="btn ghost" data-act="st-cancel" hidden>Cancelar</button></div></div>' +
+        '<div class="st-list">' + rosterListHTML(r) + "</div>";
+    }
+
+    function resetStForm(card) {
+      const f = (k) => card.querySelector('[data-s="' + k + '"]');
+      f("name").value = ""; f("covers").value = 0; f("table").value = ""; f("material").value = "Cuadro";
+      delete card.dataset.editing;
+      card.querySelector('[data-act="st-add"]').textContent = "+ Agregar Alumno";
+      card.querySelector('[data-act="st-cancel"]').hidden = true;
+    }
+
+    function evAction(b, card, rec, list) {
+      const act = b.dataset.act;
+      if (act === "toggle") {
+        const body = card.querySelector(".ev-body"), open = body.hidden;
+        body.hidden = !open;
+        b.setAttribute("aria-expanded", String(open));
+        b.querySelector(".ev-chev").textContent = open ? "▲ Ocultar detalles" : "▼ Ver detalles";
+        if (open) openEv.add(rec.id); else openEv.delete(rec.id);
+        return;
+      }
+      const ex = rec.extra = rec.extra || {}, f = (k) => card.querySelector('[data-s="' + k + '"]');
+      ex.roster = ex.roster || [];
+      if (act === "st-cancel") { resetStForm(card); return; }
+      if (act === "st-edit") {
+        const x = ex.roster.find((y) => y.id === b.dataset.id);
+        if (!x) return;
+        f("name").value = x.name; f("covers").value = x.covers; f("table").value = x.table || ""; f("material").value = x.material;
+        card.dataset.editing = x.id;
+        card.querySelector('[data-act="st-add"]').textContent = "Guardar alumno";
+        card.querySelector('[data-act="st-cancel"]').hidden = false;
+        f("name").focus();
+        return;
+      }
+      if (act === "st-del") {
+        const x = ex.roster.find((y) => y.id === b.dataset.id);
+        if (!x || !confirm("¿Eliminar a " + x.name + " de la lista?")) return;
+        ex.roster = ex.roster.filter((y) => y.id !== x.id);
+        if (card.dataset.editing === x.id) resetStForm(card);
+      } else {                                       // st-add: agrega o guarda la edición
+        const name = f("name").value.trim();
+        if (!name) { toast("Escribe el nombre del alumno."); f("name").focus(); return; }
+        const row = { name, covers: Math.max(0, parseInt(f("covers").value, 10) || 0), table: f("table").value.trim(), material: f("material").value };
+        const i = card.dataset.editing ? ex.roster.findIndex((y) => y.id === card.dataset.editing) : -1;
+        if (i >= 0) ex.roster[i] = Object.assign({ id: ex.roster[i].id }, row); else ex.roster.push(Object.assign({ id: uid() }, row));
+        resetStForm(card);
+        f("name").focus();
+      }
+      if (writeH(list)) { card.querySelector(".st-list").innerHTML = rosterListHTML(rec); toast("✅ Lista de alumnos guardada."); }
+      else toast("No se pudo guardar la lista de alumnos.");
+    }
+
+    // Fase 15: respaldo y transferencia de datos (.json con las llaves dfiesta_* de localStorage)
+    const isAppKey = (k) => /^dfiesta_/.test(k) && !/^dfiesta_(auth|session)$/.test(k);
+    const LIST_KEYS = ["dfiesta_historial_v1", "dfiesta_workers_v1", "dfiesta_assign_v1"];
+
+    function exportBackup() {
+      const data = {};
+      try {
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isAppKey(k)) data[k] = localStorage.getItem(k); }
+      } catch (e) { toast("No se pudo leer el almacenamiento del navegador."); return; }
+      const payload = { app: "dfiesta-cotizador", version: 1, exportedAt: new Date().toISOString(), data };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      a.download = "respaldo-dfiesta-" + isoD(new Date()) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast("📤 Copia exportada: " + a.download);
+    }
+
+    function refreshAll() {                         // vuelve a dibujar todas las vistas con los datos nuevos
+      try { $("co-phone").value = localStorage.getItem("dfiesta_tel") || ""; } catch (e) {}
+      $("h-search").value = "";
+      hFilter = "all";
+      renderH();
+      renderCal();
+      renderEv();
+      renderWk();
+    }
+
+    async function importBackup(file) {
+      const bad = "El archivo no es una copia de seguridad válida de D'Fiesta. No se cargó ningún dato.";
+      let obj;
+      try { obj = JSON.parse(await file.text()); } catch (e) { alert(bad); return; }
+      const ok = obj && obj.app === "dfiesta-cotizador" && obj.data && typeof obj.data === "object" && !Array.isArray(obj.data);
+      const keys = ok ? Object.keys(obj.data).filter(isAppKey) : [];
+      if (!ok || !keys.length || keys.some((k) => typeof obj.data[k] !== "string")) { alert(bad); return; }
+      const lists = {};
+      for (const k of LIST_KEYS) {
+        if (!(k in obj.data)) continue;
+        let v = null;
+        try { v = JSON.parse(obj.data[k]); } catch (e) {}
+        if (!Array.isArray(v) || !v.every((x) => x && typeof x === "object")) { alert(bad); return; }
+        lists[k] = v.length;
+      }
+      const when = obj.exportedAt && !isNaN(new Date(obj.exportedAt)) ? new Date(obj.exportedAt).toLocaleString("es-PE") : "fecha desconocida";
+      if (!confirm("¿Deseas cargar esta copia de seguridad? Esto actualizará los eventos, cotizaciones y trabajadores en este dispositivo.\n\nCopia del " + when + ": " +
+        (lists.dfiesta_historial_v1 || 0) + " cotizaciones, " + (lists.dfiesta_workers_v1 || 0) + " trabajadores, " + (lists.dfiesta_assign_v1 || 0) + " asignaciones.")) return;
+      try { keys.forEach((k) => localStorage.setItem(k, obj.data[k])); }          // mismas llaves; no se borra ninguna otra
+      catch (e) { alert("No se pudo guardar la copia en este navegador."); return; }
+      refreshAll();
+      toast("📥 Copia cargada correctamente.");
+    }
+
+    $("bk-export").addEventListener("click", exportBackup);
+    $("bk-import").addEventListener("click", () => $("bk-file").click());
+    $("bk-file").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = "";                          // permite volver a elegir el mismo archivo
+      if (f) importBackup(f);
+    });
+
     // Fase 14: pestaña Eventos (edita los registros del historial, misma llave "dfiesta_historial_v1")
     const exOf = (r) => r.extra || {};
     const paidCount = (r) => { const p = exOf(r).paid || {}; return (p.p1 ? 1 : 0) + (p.p2 ? 1 : 0) + (p.p3 ? 1 : 0); };
     const pick = (v, d) => (v === undefined || v === null || v === "" ? d : v);
 
     function cardHTML(r) {
-      const g = r.state && r.state.grad, isG = r.event === "Graduaciones" && !!g, ex = exOf(r), paid = ex.paid || {};
+      const g = r.state && r.state.grad, isG = r.event === "Graduaciones" && !!g, isGE = r.event === "Graduaciones" || r.event === "Promoción", ex = exOf(r), paid = ex.paid || {};
       const students = pick(ex.students, isG ? g.students : r.guests), covers = pick(ex.covers, isG ? g.covers : 0);
       const pp = r.total == null ? null : payPlan(r.total, parseD(r.date));
       const chk = (k, on) => '<input type="checkbox" data-k="' + k + '"' + (on ? " checked" : "") + ">";
       const pay = (k, label, sub, amt) => "<div><span>" + label + "<small>" + sub + '</small></span><span><b>' + money(amt) + '</b><label class="ev-check">' + chk(k, paid[k]) + "Abonado</label></span></div>";
       const txt = (k, v, ph) => '<input type="text" data-k="' + k + '" maxlength="80" value="' + esc(v || "") + '" placeholder="' + esc(ph || "") + '">';
-      return '<article class="ev" data-id="' + esc(r.id) + '"><div class="ev-head"><div><h4>' + esc(r.name) + '</h4><div class="ev-meta">' + esc(r.event || "—") + (isG ? " – " + esc(g.grade) : "") + " - Tel. " + esc(r.phone || "No indicado") + "</div></div>" +
+      return '<article class="ev" data-id="' + esc(r.id) + '">' + sumHTML(r, g, isG) + '<div class="ev-body"' + (openEv.has(r.id) ? "" : " hidden") + '><div class="ev-head"><div><h4>' + esc(r.name) + '</h4><div class="ev-meta">' + esc(r.event || "—") + (isG ? " – " + esc(g.grade) : "") + " - Tel. " + esc(r.phone || "No indicado") + "</div></div>" +
         '<label class="f">Estatus<select data-k="status">' + STATUS.map(([v, l]) => '<option value="' + v + '"' + (v === (r.status || "cotizado") ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label></div>" +
         '<div class="grid">' +
           '<label class="f wide">Nombre del alumno / representante de la promoción' + txt("rep", ex.rep, r.name) + "</label>" +
@@ -884,7 +1085,7 @@
         "</div>" +
         '<div class="ev-pay">' + (pp ? pay("p1", "1er adelanto: reserva de fecha", "Al separar la fecha", pp.p1) + pay("p2", "2do adelanto", pp.d2Txt, pp.p2) + pay("p3", "3er pago: saldo final", "El día del evento", pp.p3)
           : '<p class="hint">Este evento no tiene un monto total calculado.</p>') + "</div>" +
-        '<div class="ev-actions"><button type="button" class="btn" data-act="save">Guardar Cambios</button><button type="button" class="btn ghost" data-act="load">Abrir en el cotizador</button></div></article>';
+        (isGE ? rosterSection(r) : "") + '<div class="ev-actions"><button type="button" class="btn" data-act="save">Guardar Cambios</button><button type="button" class="btn ghost" data-act="load">Abrir en el cotizador</button></div></div></article>';
     }
 
     function renderEv() {
@@ -911,15 +1112,16 @@
       if (!b) return;
       const card = b.closest(".ev"), list = readH(), rec = list.find((x) => x.id === card.dataset.id);
       if (!rec) return;
+      if (/^(toggle|st-)/.test(b.dataset.act)) { evAction(b, card, rec, list); return; }
       if (b.dataset.act === "load") { loadRec(rec); showTab("cot"); return; }
       const f = {};
       card.querySelectorAll("[data-k]").forEach((el) => { f[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; });
       const num = (v) => (v === "" ? "" : Math.max(0, parseInt(v, 10) || 0));
       rec.date = f.date;
       rec.status = f.status;
-      rec.extra = { rep: f.rep.trim(), tableNo: f.tableNo.trim(), students: num(f.students), covers: num(f.covers),
+      rec.extra = Object.assign({}, exOf(rec), { rep: f.rep.trim(), tableNo: f.tableNo.trim(), students: num(f.students), covers: num(f.covers),
         cuadroOk: f.cuadroOk, cuadroNote: f.cuadroNote.trim(), anuarioOk: f.anuarioOk, anuarioNote: f.anuarioNote.trim(),
-        paid: { p1: !!f.p1, p2: !!f.p2, p3: !!f.p3 } };
+        paid: { p1: !!f.p1, p2: !!f.p2, p3: !!f.p3 } });
       if (writeH(list)) { renderEv(); renderH(); renderCal(); toast("✅ Cambios guardados."); }
       else toast("No se pudieron guardar los cambios.");
     });
