@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cotizador D’Fiesta | Fase 16</title>
+  <title>Cotizador D’Fiesta | Fase 18</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -51,6 +51,7 @@
     .item input::after { content: ""; width: .3rem; height: .6rem; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); margin-top: -2px; transition: transform .15s; }
     .item input:checked { background: var(--accent); border-color: var(--accent); }
     .item input:checked::after { transform: rotate(45deg) scale(1); }
+    .item input:disabled { cursor: default; opacity: .55; }
     .item input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: .8rem 0 .6rem 2.1rem; border-bottom: 1px solid var(--line); transition: opacity .2s; }
     .chips.off { opacity: .4; }
@@ -213,7 +214,7 @@
     .ev-pay b { margin-right: .75rem; font-weight: 500; }
     .ev-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
     /* Graduaciones */
-    #grad h3 { margin-top: 2rem; }
+    #grad h3, #pkg-host h3 { margin-top: 2rem; }
     .g-rate { margin: .75rem 0 0; color: var(--accent); font-weight: 500; }
     .g-lab { margin-top: .5rem; font-size: .92rem; color: var(--muted); }
     .g-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 1rem; }
@@ -311,7 +312,7 @@
       <div class="top-row">
         <div>
           <h1>Cotizador D’Fiesta</h1>
-          <p class="lead">Herramienta interna de cotización, Fase 16.</p>
+          <p class="lead">Herramienta interna de cotización, Fase 18.</p>
         </div>
         <button type="button" class="btn" id="new-quote">➕ Nueva Cotización</button>
       </div>
@@ -352,6 +353,8 @@
         <h3>El paquete incluye</h3>
         <div class="incl" id="g-incl"></div>
       </section>
+
+      <div id="pkg-host"></div>
 
       <section class="notes-box" aria-label="Notas internas">
         <h3>Notas Internas / Observaciones del Cliente</h3>
@@ -424,6 +427,8 @@
         <div class="r-g" hidden><dt>Precio por alumno</dt><dd id="s-rate"></dd></div>
         <div class="r-g" hidden><dt>Subtotal alumnos</dt><dd id="s-subs"></dd></div>
         <div class="r-g" hidden><dt>Cubiertos adicionales</dt><dd id="s-subc"></dd></div>
+        <div class="r-q" hidden><dt>Paquete base</dt><dd id="s-qbase"></dd></div>
+        <div class="r-q" hidden><dt>Servicios adicionales</dt><dd id="s-qextra"></dd></div>
         <div class="r-b"><dt>Mesas (1 por 10)</dt><dd id="s-tables"></dd></div>
         <div class="r-b"><dt>Mozos</dt><dd id="s-waiters"></dd></div>
         <div class="r-b"><dt>Buffet</dt><dd id="s-buffet"></dd></div>
@@ -534,7 +539,7 @@
     const money = (n) => "S/ " + Math.round(n).toLocaleString("en-US");
     const plural = (k, s, p) => k + " " + (k === 1 ? s : p);
     const OTHER = "Escribir otra opción";
-    const EVENTS = ["Boda", "15 Años", "18 Años", "50 Años", "Matiné", "Bautizo", "Graduaciones", OTHER];
+    const EVENTS = ["Boda", "Quinceañeros", "18 Años", "50 Años", "Matiné", "Bautizo", "Graduaciones", OTHER];
     // Reglas de cálculo (todas dependen de la cantidad de invitados)
     const W = { tables: 10, buffet: 35, extra: 80, wine: 20, waiter: 100, pkg: 12000 };
     const ctxOf = (n) => {
@@ -616,6 +621,7 @@
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = !it.opt;
+        cb.disabled = !it.opt;                      // paquete cerrado: solo los opcionales se pueden marcar
         const tx = document.createElement("span");
         tx.className = "txt";
         tx.textContent = it.t;
@@ -681,25 +687,26 @@
       $("s-buffet").textContent = isBoda && !buffetOn ? "No incluido" : n + " × " + money(W.buffet) + " = " + money(buffet);
       $("adj-row").hidden = !isBoda || adj === 0;
       $("s-adj").textContent = money(adj);
-      $("s-mode").textContent = isBoda ? (pkg ? "Paquete completo" : "Cotización personalizada") : "Solo Boda y Graduaciones";
+      $("s-mode").textContent = isBoda ? "Paquete Completo" : "Solo Boda, Quinceañeros y Graduaciones";
       $("s-note").textContent = isBoda
         ? (pkg ? "Paquete completo: " + money(W.pkg) + " para 100 invitados, ajustado al aforo." : "Cotización personalizada: el total refleja los servicios marcados.")
-        : "El total final se calcula solo para Boda y Graduaciones.";
-      $("pkg-hint").textContent = !isBoda ? "Disponible al elegir Boda."
-        : pkg ? "Todos los servicios base incluidos: " + money(W.pkg) + " para 100 invitados."
-        : "Cotización personalizada: marca o desmarca los servicios que desees.";
+        : "El total final se calcula solo para Boda, Quinceañeros y Graduaciones.";
+      $("pkg-hint").textContent = "Modalidad única: Paquete Completo. Ajusta los invitados, el menú y los servicios adicionales.";
       applyGrad(ev === "Graduaciones", freight, dist);
+      applyPkg(ev, freight, dist);
     }
 
     function update() {
       const ev = $("event").value, isBoda = ev === "Boda";
       $("other-wrap").hidden = ev !== OTHER;
-      const isGrad = ev === "Graduaciones";
+      const isGrad = ev === "Graduaciones", isQ = !!PKGS[ev];
+      Object.keys(PKGS).forEach((k) => { PKGS[k].el.hidden = k !== ev; });
       $("boda").hidden = !isBoda;
       $("grad").hidden = !isGrad;
       $("guests-wrap").hidden = isGrad;
-      $("soon").hidden = !ev || isBoda || isGrad || ev === OTHER;
-      $("pkg").disabled = !isBoda;
+      $("soon").hidden = !ev || isBoda || isGrad || isQ || ev === OTHER;
+      $("pkg").disabled = true;                      // modalidad única: Paquete Completo
+      $("pkg").checked = true;
       calc();
     }
 
@@ -777,22 +784,24 @@
       $("phone").value = clone ? "" : r.phone || "";
       $("notes").value = clone ? "" : r.notes || "";
       $("date").value = clone ? "" : r.date || "";
-      $("event").value = st.event === "Promoción" ? "Graduaciones" : st.event;
+      $("event").value = st.event === "Promoción" ? "Graduaciones" : st.event === "15 Años" ? "Quinceañeros" : st.event;
       $("other").value = st.other || "";
       $("guests").value = st.guests;
       update();                                     // muestra u oculta las secciones del evento
       if (st.checks.length === refs.length) {
         refs.forEach((x, i) => {
-          x.cb.checked = !!st.checks[i];
+          x.cb.checked = x.it.opt ? !!st.checks[i] : true;
           if (x.box && st.choices[i]) { const o = [...x.box.querySelectorAll("input")].find((v) => v.value === st.choices[i]); if (o) o.checked = true; }
         });
       }
-      pkg = !!st.pkg;
+      pkg = true;
       $("pkg").checked = pkg;
       $("district").value = st.dist || "0";
       $("freight").value = st.freight || 0;
       $("freight-wrap").hidden = DISTRICTS[$("district").value].fee !== null;
       if (st.grad) setGradState(st.grad);
+      if (st.quince) setPkgState("quince", st.quince);
+      if (st.c50) setPkgState("c50", st.c50);
       calc();
       $("save-msg").textContent = clone ? "Cotización clonada. Completa los datos del nuevo cliente." : "Cotización cargada: " + r.name + ".";
       if (clone) { $("name").focus({ preventScroll: true }); toast("📋 Cotización clonada: ingresa los datos del nuevo cliente."); }
@@ -810,6 +819,11 @@
         items.push({ sec: "Cálculo automático", t: "Alumnos: " + last.g.students + " × tarifa por alumno", a: last.g.sub, sel: "" });
         if (last.g.subC) items.push({ sec: "Cálculo automático", t: "Cubiertos adicionales (" + last.g.covers + ")", a: last.g.subC, sel: "" });
         if (last.freight) items.push({ sec: "Cálculo automático", t: "Movilidad a " + last.dist, a: last.freight, sel: "" });
+      } else if (last.cp) {
+        pkGroups(last.q).forEach((g) => g.items.forEach((i) => items.push({ sec: g.title, t: i.name, a: 0, sel: i.lines.join("; ") })));
+        items.push({ sec: "Cálculo automático", t: "Paquete base (" + last.n + " invitados)", a: last.q.base, sel: "" });
+        last.q.opts.forEach((o) => items.push({ sec: "Servicios adicionales", t: o.t, a: o.p, sel: "" }));
+        if (last.freight) items.push({ sec: "Cálculo automático", t: "Movilidad a " + last.dist, a: last.freight, sel: "" });
       } else if (last.isBoda) {
         refs.forEach((r) => { if (r.cb.checked) items.push({ sec: r.sec, t: r.it.t, a: r.a, sel: chosen(r) }); });
         items.push({ sec: "Cálculo automático", t: "Mozos (" + ctxOf(last.n).waiters + ")", a: last.waiters, sel: "" });
@@ -825,7 +839,7 @@
         date: $("date").value, guests: last.n,
         total: last.hasTotal ? last.total : null,
         items,
-        state: { event: ev, other: $("other").value, guests: $("guests").value, pkg, dist: $("district").value, freight: $("freight").value, grad: gradState(),
+        state: { event: ev, other: $("other").value, guests: $("guests").value, pkg, dist: $("district").value, freight: $("freight").value, grad: gradState(), quince: pkgState("quince"), c50: pkgState("c50"),
                  checks: refs.map((r) => r.cb.checked), choices: refs.map(chosen) }
       };
       const list = readH();
@@ -1202,7 +1216,9 @@
     }
 
     function applyGrad(isGrad, freight, dist) {     // ajusta el panel flotante según el evento
-      document.querySelectorAll(".r-b").forEach((el) => { el.hidden = isGrad; });
+      const isQ = !!PKGS[$("event").value];
+      document.querySelectorAll(".r-b").forEach((el) => { el.hidden = isGrad || isQ; });
+      document.querySelectorAll(".r-q").forEach((el) => { el.hidden = !isQ; });
       document.querySelectorAll(".r-g").forEach((el) => { el.hidden = !isGrad; });
       $("l-guests").textContent = isGrad ? "Alumnos" : "Invitados";
       $("s-top-note").textContent = "";
@@ -1227,6 +1243,108 @@
     $("g-students").addEventListener("input", calc);
     $("g-covers").addEventListener("input", calc);
     renderGrade();
+
+    // Fase 18: Paquetes Completos cerrados. Para agregar otro evento basta con sumar una entrada a PKGS.
+    // Tarifa = fixed + perGuest x invitados (con 100 invitados da la tarifa base). Solo se ajustan invitados, menú y adicionales.
+    const MENU_STD = [["Plato de fondo", "plato", ["Asado de carne", "Pechuga a la plancha", "Enrollado de pollo", "Pollo al horno", "Chuleta de cerdo"]],
+                      ["Guarnición", "guar", ["Arroz blanco", "Arroz con choclo", "Arroz a la Jardinera"]]];
+    const PKGS = {
+      "Quinceañeros": { key: "quince", title: "Paquete Completo “Mis Quince”", base: 10000, fixed: 7000, perGuest: 30,
+        menu: MENU_STD.concat([["Ensalada", "ens", ["Ensalada blanca", "Ensalada rusa", "Ensalada primavera", "Ensalada mixta"]]]),
+        opts: [{ t: "Alquiler de limusina (por 3 horas)", p: 1200 }, { t: "Open bar (por 3 horas)", p: 350 }, { t: "Proyector (por recepción)", p: 250 }, { t: "Cadetes (7 cadetes)", p: 450 }],
+        includes: [
+          { title: "Local y decoración", items: ["Salón de recepciones de 600 m² (cocina, bebidas y SS.HH.)", "Entrada iluminada y alfombra roja", "Pared principal y mesa de buffet a elección",
+            "Techo con cielo estrellado y araña colonial de cristal", "Mesas circulares, sillas Tiffany y arreglos florales por mesa", "Cuadro de bienvenida"] },
+          { title: "Sonido y animación", items: ["Maestro de ceremonia", "Hora loca (3 personajes)", "Sonido profesional, DJ y luces", "2 efectos (humo y chisperos)"] },
+          { title: "Producción audiovisual", items: ["Cobertura total del evento", "1 video musicalizado en Full HD digital", "Fotógrafo para el día del evento y cuadro de firmas"] },
+          { title: "Buffet, mesa temática y catering", items: ["Mesa temática con arreglos florales",
+            "Bocaditos personalizados (6 cake pops, 6 galletas personalizadas, 6 brownies, trufas de chocolate, 6 oreopops bañados con diseño, 6 manzanas de chocolate, 6 lace pops)",
+            "Torta real de 2 pisos decorada o maqueta de 4 pisos", "Bocaditos dulces (tartaleta de fresa/durazno, pie de limón, trufas, brownies)",
+            "Bocaditos de reparto (alitas en salsa, petit panes de pollo, tequeños con guacamole, empanadas de pollo o carne)",
+            "Brindis (1 rueda de champagne), 1 botella de vino, 1 jarra de agua y 1 jarra de gaseosa por mesa"] },
+          { title: "Personal y menaje", items: ["2 mozos uniformados", "Menaje completo", "Personal de seguridad"] }] },
+      "50 Años": { key: "c50", title: "Paquete Completo “Mis 50 Años”", base: 9500, fixed: 6600, perGuest: 29,
+        menu: MENU_STD.concat([["Ensalada", "ens", ["Ensalada blanca", "Ensalada rusa", "Ensalada primavera", "Ensalada mixta", "Puré"]]]),
+        opts: [{ t: "Alquiler de limusina", p: 1200 }, { t: "Open bar", p: 350 }, { t: "Proyector", p: 250 }, { t: "Hora loca", p: 350 }],
+        includes: [
+          { title: "Local y decoración", items: ["Salón de 600 m² (área de cocina, bebidas y servicios higiénicos)", "Entrada iluminada al ingreso del local y alfombra roja",
+            "Pared principal y mesa de bocaditos con el nombre del cumpleañero", "Decoración de techo y araña colonial de cristal", "10 mesas circulares de diez personas y 100 sillas doradas Tiffany",
+            "10 arreglos florales con pedestales", "Cuadro de bienvenida"] },
+          { title: "Sonido y animación", items: ["Equipo de sonido y DJ profesional", "Micrófonos inalámbricos", "2 chispas frías para el baile principal", "Maestro de ceremonia"] },
+          { title: "Producción audiovisual", items: ["1 video editado y musicalizado de 1 hora 30 min en Full HD, entregado en USB", "Fotos digitales con un personal para el día del evento (100 fotos digitales)"] },
+          { title: "Buffet, mesa temática y catering", items: ["Presentación de mesa con accesorios dorados o plateados y arreglos florales para la mesa principal",
+            "Bocaditos personalizados en mesa temática (6 cake pops, 6 galletas personalizadas, 6 brownies, 25 trufas de chocolate, 6 oreopops, 6 choco manzanas, 6 lace pops)",
+            "Torta en maqueta de 3 pisos y 50 tajadas", "Bocaditos dulces (tartaleta de fresa o durazno, pie de limón o manzana, trufas de chocolate, brownies)",
+            "Bocaditos de reparto (alitas con salsa, petit panes de pollo, tequeños con salsa guacamole, empanadas de pollo o carne)",
+            "Bebidas: brindis de 1 rueda de champagne para todos los asistentes, 1 botella de vino por mesa, 1 jarra de agua por mesa y 1 jarra de gaseosa por mesa"] },
+          { title: "Personal y menaje", items: ["2 mozos uniformados", "Menajería completa", "Personal de seguridad"] }] }
+    };
+
+    Object.values(PKGS).forEach((p) => {            // construye la sección de cada paquete
+      p.el = document.createElement("section");
+      p.el.hidden = true;
+      p.el.setAttribute("aria-label", p.title);
+      p.el.innerHTML = '<h3 style="margin-top:0">' + p.title + '</h3><p class="hint">Tarifa base de referencia: ' + money(p.base) + " por 100 invitados. Solo se ajustan los invitados, el menú y los servicios adicionales.</p>" +
+        "<h3>Cena</h3>" + p.menu.map(([lab, id, arr]) => '<div class="g-lab">' + lab + "</div>" + chipsHTML(p.key + "-" + id, arr)).join("") +
+        '<h3>El paquete incluye</h3><div class="incl">' + p.includes.map((sec) => "<h4>" + esc(sec.title) + "</h4><ul>" + sec.items.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>").join("") + "</div>" +
+        '<h3>Servicios adicionales (opcionales)</h3><div class="pk-opts">' + p.opts.map((o) => '<label class="item"><input type="checkbox"><span class="txt">' + esc(o.t) + '</span><span class="price">+ ' + money(o.p) + "</span></label>").join("") + "</div>";
+      p.el.addEventListener("change", calc);
+      $("pkg-host").appendChild(p.el);
+    });
+
+    const pkgByKey = (k) => Object.values(PKGS).filter((p) => p.key === k)[0];
+    const pkBoxes = (p) => Array.from(p.el.querySelectorAll(".pk-opts input"));
+    function pkCalc(p) {
+      const n = Math.min(2000, Math.max(1, parseInt($("guests").value, 10) || 100)), boxes = pkBoxes(p);
+      const opts = p.opts.filter((o, i) => boxes[i].checked);
+      return { pk: p, n, base: p.fixed + p.perGuest * n, opts, extras: opts.reduce((a, o) => a + o.p, 0) };
+    }
+    function pkGroups(q) {                          // contenido para PDF, WhatsApp e historial (sin precios por ítem)
+      const p = q.pk, groups = p.includes.map((sec) => ({ title: sec.title, items: sec.items.map((t) => ({ name: t, lines: [] })) }));
+      groups.push({ title: "Cena", items: [{ name: "Cena a elección", lines: p.menu.map(([lab, id]) => lab + ": " + radioVal(p.key + "-" + id)) }] });
+      if (q.opts.length) groups.push({ title: "Servicios adicionales", items: q.opts.map((o) => ({ name: o.t, lines: [] })) });
+      return groups;
+    }
+    function collectPkg() {
+      const groups = pkGroups(last.q), evD = parseD($("date").value);
+      groups.push({ title: "Ubicación y movilidad", items: [{ name: last.dist === "Santa Anita" ? "Evento en nuestro local, Santa Anita" : "Evento en " + last.dist + " (incluye movilidad y flete)", lines: [] }] });
+      return { name: $("name").value.trim(), phone: $("phone").value.trim(), ev: last.ev, dateTxt: evD ? fmtD(evD) : "Por definir", n: last.n,
+               total: last.total, pp: payPlan(last.total, evD), pkg: last.q.pk.title, groups };
+    }
+    function pkgState(k) {
+      const p = pkgByKey(k), st = { opts: pkBoxes(p).map((i) => i.checked) };
+      p.menu.forEach(([lab, id]) => { st[id] = radioVal(k + "-" + id); });
+      return st;
+    }
+    function setPkgState(k, st) {
+      const p = pkgByKey(k);
+      p.menu.forEach(([lab, id]) => {
+        const r = Array.from(document.querySelectorAll('input[name="' + k + "-" + id + '"]')).filter((x) => x.value === st[id])[0];
+        if (r) r.checked = true;
+      });
+      pkBoxes(p).forEach((i, j) => { i.checked = !!(st.opts && st.opts[j]); });
+      calc();
+    }
+    function resetPkgs() {
+      Object.values(PKGS).forEach((p) => {
+        p.menu.forEach(([lab, id]) => { const f = document.querySelector('input[name="' + p.key + "-" + id + '"]'); if (f) f.checked = true; });
+        pkBoxes(p).forEach((i) => { i.checked = false; });
+      });
+    }
+    function applyPkg(ev, freight, dist) {         // panel flotante y datos de la cotización del paquete activo
+      const p = PKGS[ev];
+      if (!p) return;
+      const q = pkCalc(p), total = q.base + q.extras + freight;
+      $("s-guests").textContent = q.n;
+      $("s-qbase").textContent = money(q.base);
+      $("s-qextra").textContent = q.extras ? "+ " + money(q.extras) : money(0);
+      $("s-total").textContent = money(total);
+      $("s-top-note").textContent = "Paquete Completo para " + q.n + " invitados";
+      $("s-mode").textContent = p.title;
+      $("s-note").textContent = "Base de " + money(p.base) + " por 100 invitados, ajustada a los invitados, más los servicios adicionales" + (freight ? " y la movilidad." : ".");
+      pay(total);
+      last = { n: q.n, ev, cp: true, q, hasTotal: true, total, waiters: 2, freight, dist: dist.n };
+    }
 
     // Fase 12: trabajadores, asignaciones y pagos del personal (localStorage)
     try { localStorage.removeItem("dfiesta_auth"); localStorage.removeItem("dfiesta_session"); sessionStorage.removeItem("dfiesta_session"); } catch (e) {}   // limpia restos del antiguo acceso con contraseña
@@ -1393,6 +1511,7 @@
       pkg = true;
       $("pkg").checked = true;
       resetGrad();
+      resetPkgs();
       update();
       $("save-msg").textContent = "";
       $("doc-msg").textContent = "";
@@ -1558,6 +1677,7 @@
       if (!last.hasTotal) { msg.textContent = "Completa los datos de una Boda o de Graduaciones (10 alumnos o más) para generar el documento."; return null; }
       msg.textContent = "";
       if (last.grad) return collectGrad();
+      if (last.cp) return collectPkg();
       const c = ctxOf(last.n), groups = [];
       SECTIONS.forEach((sec) => {
         const items = [];
