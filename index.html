@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cotizador D’Fiesta | Fase 18</title>
+  <title>Cotizador D’Fiesta | Fase 20</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .grid .wide { grid-column: 1 / -1; }
     label.f { display: block; margin-bottom: .35rem; font-size: .92rem; color: var(--muted); }
-    input[type="text"], input[type="tel"], input[type="date"], input[type="number"], input[type="search"], select, textarea {
+    input[type="text"], input[type="tel"], input[type="date"], input[type="number"], input[type="search"], input[type="time"], select, textarea {
       width: 100%; font: inherit; color: var(--ink); background: #fff; padding: .7rem 1rem;
       border: 1px solid var(--line); border-radius: .75rem; color-scheme: light; transition: border-color .2s, box-shadow .2s;
     }
@@ -312,18 +312,18 @@
       <div class="top-row">
         <div>
           <h1>Cotizador D’Fiesta</h1>
-          <p class="lead">Herramienta interna de cotización, Fase 18.</p>
+          <p class="lead">Herramienta interna de cotización, Fase 20.</p>
         </div>
         <button type="button" class="btn" id="new-quote">➕ Nueva Cotización</button>
       </div>
 
       <section class="grid" aria-label="Datos del contratante y del evento">
-        <div class="wide"><label class="f" for="name">Nombre del contratante</label><input type="text" id="name" maxlength="80" placeholder="Nombre completo" autocomplete="off"></div>
-        <div><label class="f" for="phone">Número de teléfono</label><input type="tel" id="phone" maxlength="20" inputmode="tel" placeholder="Ej. 987 654 321" autocomplete="off"></div>
+        <div class="wide" id="name-wrap"><label class="f" for="name">Nombre del contratante</label><input type="text" id="name" maxlength="80" placeholder="Nombre completo" autocomplete="off"></div>
+        <div id="phone-wrap"><label class="f" for="phone">Número de teléfono</label><input type="tel" id="phone" maxlength="20" inputmode="tel" placeholder="Ej. 987 654 321" autocomplete="off"></div>
         <div><label class="f" for="date">Fecha del evento</label><input type="date" id="date"></div>
         <div><label class="f" for="event">Tipo de evento</label><select id="event"></select></div>
         <div id="guests-wrap"><label class="f" for="guests">Cantidad de invitados</label><input type="number" id="guests" value="100" min="1" max="2000" step="10" inputmode="numeric"></div>
-        <div class="wide"><label class="f" for="district">Ubicación / distrito del evento</label><select id="district"></select></div>
+        <div class="wide" id="district-wrap"><label class="f" for="district">Ubicación / distrito del evento</label><select id="district"></select></div>
         <div class="wide" id="freight-wrap" hidden><label class="f" for="freight">Costo de flete / movilidad (S/)</label><input type="number" id="freight" value="0" min="0" step="10" inputmode="numeric"></div>
         <div class="wide"><label class="f" for="co-phone">Teléfono de D’Fiesta (membrete y contrato)</label><input type="tel" id="co-phone" maxlength="20" inputmode="tel" placeholder="Ej. 999 888 777" autocomplete="off"></div>
         <div class="wide" id="other-wrap" hidden><label class="f" for="other">Escribe tu tipo de evento</label><input type="text" id="other" maxlength="60" placeholder="Por ejemplo: aniversario, graduación" autocomplete="off"></div>
@@ -355,6 +355,29 @@
       </section>
 
       <div id="pkg-host"></div>
+
+      <section id="alq" hidden aria-label="Alquiler de Local">
+        <h3 style="margin-top:0">Alquiler de Local</h3>
+        <p class="hint">Tarifas oficiales: Sábados S/ 3,000. Días particulares (lunes a viernes y domingos) S/ 2,500.</p>
+        <div class="grid">
+          <div><label class="f" for="alq-day">Tipo de día</label>
+            <select id="alq-day"><option value="auto">Automático (según la fecha del evento)</option><option value="sab">Sábado - S/ 3,000</option><option value="par">Días particulares - S/ 2,500</option></select></div>
+          <div><label class="f" for="alq-manual">Ajuste manual del monto (S/, opcional)</label><input type="number" id="alq-manual" min="0" step="50" inputmode="numeric" placeholder="Vacío: usa la tarifa oficial"></div>
+        </div>
+        <p class="g-rate" id="alq-rate" aria-live="polite"></p>
+        <h3>El alquiler incluye</h3>
+        <div class="incl" id="alq-incl"></div>
+      </section>
+
+      <section id="ens" hidden aria-label="Ensayo">
+        <h3 style="margin-top:0">Ensayo</h3>
+        <p class="hint">Ensayo de graduación o protocolo de colegio: no lleva menú, invitados ni monto. Elige la fecha arriba.</p>
+        <div class="grid">
+          <div class="wide"><label class="f" for="ens-school">Nombre del colegio</label><input type="text" id="ens-school" maxlength="80" autocomplete="off"></div>
+          <div><label class="f" for="ens-from">De qué hora</label><input type="time" id="ens-from"></div>
+          <div><label class="f" for="ens-to">Hasta qué hora</label><input type="time" id="ens-to"></div>
+        </div>
+      </section>
 
       <section class="notes-box" aria-label="Notas internas">
         <h3>Notas Internas / Observaciones del Cliente</h3>
@@ -421,7 +444,7 @@
       </div>
       <dl class="sum-body">
         <div><dt>Evento</dt><dd id="s-event"></dd></div>
-        <div><dt id="l-guests">Invitados</dt><dd id="s-guests"></dd></div>
+        <div id="row-guests"><dt id="l-guests">Invitados</dt><dd id="s-guests"></dd></div>
         <div class="r-g" hidden><dt>Grado</dt><dd id="s-grade"></dd></div>
         <div class="r-g" hidden><dt>Día</dt><dd id="s-day"></dd></div>
         <div class="r-g" hidden><dt>Precio por alumno</dt><dd id="s-rate"></dd></div>
@@ -429,6 +452,9 @@
         <div class="r-g" hidden><dt>Cubiertos adicionales</dt><dd id="s-subc"></dd></div>
         <div class="r-q" hidden><dt>Paquete base</dt><dd id="s-qbase"></dd></div>
         <div class="r-q" hidden><dt>Servicios adicionales</dt><dd id="s-qextra"></dd></div>
+        <div class="r-a" hidden><dt>Tipo de día</dt><dd id="s-aday"></dd></div>
+        <div class="r-a" hidden><dt>Tarifa oficial</dt><dd id="s-arate"></dd></div>
+        <div class="r-a" hidden><dt>Ajuste manual</dt><dd id="s-aman"></dd></div>
         <div class="r-b"><dt>Mesas (1 por 10)</dt><dd id="s-tables"></dd></div>
         <div class="r-b"><dt>Mozos</dt><dd id="s-waiters"></dd></div>
         <div class="r-b"><dt>Buffet</dt><dd id="s-buffet"></dd></div>
@@ -539,7 +565,7 @@
     const money = (n) => "S/ " + Math.round(n).toLocaleString("en-US");
     const plural = (k, s, p) => k + " " + (k === 1 ? s : p);
     const OTHER = "Escribir otra opción";
-    const EVENTS = ["Boda", "Quinceañeros", "18 Años", "50 Años", "Matiné", "Bautizo", "Graduaciones", OTHER];
+    const EVENTS = ["Boda", "Quinceañeros", "18 Años", "50 Años", "Matiné", "Bautizo", "Graduaciones", "Alquiler de Local", "Ensayo", OTHER];
     // Reglas de cálculo (todas dependen de la cantidad de invitados)
     const W = { tables: 10, buffet: 35, extra: 80, wine: 20, waiter: 100, pkg: 12000 };
     const ctxOf = (n) => {
@@ -687,13 +713,15 @@
       $("s-buffet").textContent = isBoda && !buffetOn ? "No incluido" : n + " × " + money(W.buffet) + " = " + money(buffet);
       $("adj-row").hidden = !isBoda || adj === 0;
       $("s-adj").textContent = money(adj);
-      $("s-mode").textContent = isBoda ? "Paquete Completo" : "Solo Boda, Quinceañeros y Graduaciones";
+      $("s-mode").textContent = isBoda ? "Paquete Completo" : "Sin paquete definido";
       $("s-note").textContent = isBoda
         ? (pkg ? "Paquete completo: " + money(W.pkg) + " para 100 invitados, ajustado al aforo." : "Cotización personalizada: el total refleja los servicios marcados.")
-        : "El total final se calcula solo para Boda, Quinceañeros y Graduaciones.";
+        : "Este evento aún no tiene un paquete con total calculado.";
       $("pkg-hint").textContent = "Modalidad única: Paquete Completo. Ajusta los invitados, el menú y los servicios adicionales.";
       applyGrad(ev === "Graduaciones", freight, dist);
       applyPkg(ev, freight, dist);
+      applyAlq(ev);
+      applyEns(ev);
     }
 
     function update() {
@@ -703,8 +731,15 @@
       Object.keys(PKGS).forEach((k) => { PKGS[k].el.hidden = k !== ev; });
       $("boda").hidden = !isBoda;
       $("grad").hidden = !isGrad;
-      $("guests-wrap").hidden = isGrad;
-      $("soon").hidden = !ev || isBoda || isGrad || isQ || ev === OTHER;
+      const isAlq = ev === "Alquiler de Local", isEns = ev === "Ensayo";
+      $("alq").hidden = !isAlq;
+      $("ens").hidden = !isEns;
+      $("guests-wrap").hidden = isGrad || isAlq || isEns;
+      $("district-wrap").hidden = isAlq || isEns;
+      $("name-wrap").hidden = isEns;
+      $("phone-wrap").hidden = isEns;
+      if (isAlq || isEns) $("freight-wrap").hidden = true; else $("freight-wrap").hidden = DISTRICTS[$("district").value].fee !== null;
+      $("soon").hidden = !ev || isBoda || isGrad || isQ || isAlq || isEns || ev === OTHER;
       $("pkg").disabled = true;                      // modalidad única: Paquete Completo
       $("pkg").checked = true;
       calc();
@@ -772,7 +807,7 @@
       $("h-body").innerHTML = list.map((r) =>
         '<tr data-id="' + esc(r.id) + '"><td>' + esc(new Date(r.createdAt).toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" })) +
         "</td><td>" + esc(r.name) + "</td><td>" + esc(r.phone || "—") + "</td><td>" + esc(r.event || "—") +
-        "</td><td>" + (r.date ? esc(fmtD(parseD(r.date))) : "—") + '</td><td class="num">' + esc(r.guests) +
+        "</td><td>" + (r.date ? esc(fmtD(parseD(r.date))) : "—") + '</td><td class="num">' + esc(r.guests || "—") +
         '</td><td class="num">' + (r.total == null ? "—" : money(r.total)) +
         '</td><td>' + statusSelect(r) + '</td><td class="nt" title="' + esc(r.notes || "") + '">' + esc(r.notes || "—") + '</td><td class="act"><button type="button" class="mini" data-act="load">Cargar</button><button type="button" class="mini" data-act="clone">📋 Clonar</button>' + (r.status === "reservado" ? '<button type="button" class="mini wa" data-act="collect">📲 Cobrar 2do Adelanto</button>' : "") + '<button type="button" class="mini" data-act="view">Ver</button><button type="button" class="mini danger" data-act="del">Eliminar</button></td></tr>'
       ).join("");
@@ -802,6 +837,9 @@
       if (st.grad) setGradState(st.grad);
       if (st.quince) setPkgState("quince", st.quince);
       if (st.c50) setPkgState("c50", st.c50);
+      if (st.c18) setPkgState("c18", st.c18);
+      if (st.alq) setAlqState(st.alq);
+      if (st.ens) setEnsState(st.ens);
       calc();
       $("save-msg").textContent = clone ? "Cotización clonada. Completa los datos del nuevo cliente." : "Cotización cargada: " + r.name + ".";
       if (clone) { $("name").focus({ preventScroll: true }); toast("📋 Cotización clonada: ingresa los datos del nuevo cliente."); }
@@ -809,8 +847,8 @@
     }
 
     $("save").addEventListener("click", () => {
-      const msg = $("save-msg"), name = $("name").value.trim(), ev = $("event").value;
-      if (!name) { msg.textContent = "Escribe el nombre del contratante para guardar."; $("name").focus(); return; }
+      const msg = $("save-msg"), ev = $("event").value, name = (ev === "Ensayo" ? $("ens-school") : $("name")).value.trim();
+      if (!name) { msg.textContent = ev === "Ensayo" ? "Escribe el nombre del colegio para guardar." : "Escribe el nombre del contratante para guardar."; (ev === "Ensayo" ? $("ens-school") : $("name")).focus(); return; }
       if (!ev) { msg.textContent = "Selecciona el tipo de evento para guardar."; $("event").focus(); return; }
       calc();
       const items = [];
@@ -819,6 +857,9 @@
         items.push({ sec: "Cálculo automático", t: "Alumnos: " + last.g.students + " × tarifa por alumno", a: last.g.sub, sel: "" });
         if (last.g.subC) items.push({ sec: "Cálculo automático", t: "Cubiertos adicionales (" + last.g.covers + ")", a: last.g.subC, sel: "" });
         if (last.freight) items.push({ sec: "Cálculo automático", t: "Movilidad a " + last.dist, a: last.freight, sel: "" });
+      } else if (last.alq) {
+        alqGroups(last.a).forEach((g) => g.items.forEach((i) => items.push({ sec: g.title, t: i.name, a: 0, sel: "" })));
+        items.push({ sec: "Cálculo automático", t: "Tarifa de alquiler (" + last.dayLabel + ")", a: last.total, sel: "" });
       } else if (last.cp) {
         pkGroups(last.q).forEach((g) => g.items.forEach((i) => items.push({ sec: g.title, t: i.name, a: 0, sel: i.lines.join("; ") })));
         items.push({ sec: "Cálculo automático", t: "Paquete base (" + last.n + " invitados)", a: last.q.base, sel: "" });
@@ -839,7 +880,7 @@
         date: $("date").value, guests: last.n,
         total: last.hasTotal ? last.total : null,
         items,
-        state: { event: ev, other: $("other").value, guests: $("guests").value, pkg, dist: $("district").value, freight: $("freight").value, grad: gradState(), quince: pkgState("quince"), c50: pkgState("c50"),
+        state: { event: ev, other: $("other").value, guests: $("guests").value, pkg, dist: $("district").value, freight: $("freight").value, grad: gradState(), quince: pkgState("quince"), c50: pkgState("c50"), c18: pkgState("c18"), alq: alqState(), ens: ensState(),
                  checks: refs.map((r) => r.cb.checked), choices: refs.map(chosen) }
       };
       const list = readH();
@@ -1085,7 +1126,7 @@
       const chk = (k, on) => '<input type="checkbox" data-k="' + k + '"' + (on ? " checked" : "") + ">";
       const pay = (k, label, sub, amt) => "<div><span>" + label + "<small>" + sub + '</small></span><span><b>' + money(amt) + '</b><label class="ev-check">' + chk(k, paid[k]) + "Abonado</label></span></div>";
       const txt = (k, v, ph) => '<input type="text" data-k="' + k + '" maxlength="80" value="' + esc(v || "") + '" placeholder="' + esc(ph || "") + '">';
-      return '<article class="ev" data-id="' + esc(r.id) + '">' + sumHTML(r, g, isG) + '<div class="ev-body"' + (openEv.has(r.id) ? "" : " hidden") + '><div class="ev-head"><div><h4>' + esc(r.name) + '</h4><div class="ev-meta">' + esc(r.event || "—") + (isG ? " – " + esc(g.grade) : "") + " - Tel. " + esc(r.phone || "No indicado") + "</div></div>" +
+      return '<article class="ev" data-id="' + esc(r.id) + '">' + sumHTML(r, g, isG) + '<div class="ev-body"' + (openEv.has(r.id) ? "" : " hidden") + '><div class="ev-head"><div><h4>' + esc(r.name) + '</h4><div class="ev-meta">' + esc(r.event || "—") + (isG ? " – " + esc(g.grade) : "") + (r.event === "Ensayo" ? " - " + esc(ensTimes(r)) : " - Tel. " + esc(r.phone || "No indicado")) + "</div></div>" +
         '<label class="f">Estatus<select data-k="status">' + STATUS.map(([v, l]) => '<option value="' + v + '"' + (v === (r.status || "cotizado") ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label></div>" +
         '<div class="grid">' +
           '<label class="f wide">Nombre del alumno / representante de la promoción' + txt("rep", ex.rep, r.name) + "</label>" +
@@ -1216,8 +1257,10 @@
     }
 
     function applyGrad(isGrad, freight, dist) {     // ajusta el panel flotante según el evento
-      const isQ = !!PKGS[$("event").value];
-      document.querySelectorAll(".r-b").forEach((el) => { el.hidden = isGrad || isQ; });
+      const evv = $("event").value, isQ = !!PKGS[evv], isAE = evv === "Alquiler de Local" || evv === "Ensayo";
+      $("row-guests").hidden = isAE;
+      document.querySelectorAll(".r-a").forEach((el) => { el.hidden = evv !== "Alquiler de Local"; });
+      document.querySelectorAll(".r-b").forEach((el) => { el.hidden = isGrad || isQ || isAE; });
       document.querySelectorAll(".r-q").forEach((el) => { el.hidden = !isQ; });
       document.querySelectorAll(".r-g").forEach((el) => { el.hidden = !isGrad; });
       $("l-guests").textContent = isGrad ? "Alumnos" : "Invitados";
@@ -1277,7 +1320,22 @@
             "Torta en maqueta de 3 pisos y 50 tajadas", "Bocaditos dulces (tartaleta de fresa o durazno, pie de limón o manzana, trufas de chocolate, brownies)",
             "Bocaditos de reparto (alitas con salsa, petit panes de pollo, tequeños con salsa guacamole, empanadas de pollo o carne)",
             "Bebidas: brindis de 1 rueda de champagne para todos los asistentes, 1 botella de vino por mesa, 1 jarra de agua por mesa y 1 jarra de gaseosa por mesa"] },
-          { title: "Personal y menaje", items: ["2 mozos uniformados", "Menajería completa", "Personal de seguridad"] }] }
+          { title: "Personal y menaje", items: ["2 mozos uniformados", "Menajería completa", "Personal de seguridad"] }] },
+      "18 Años": { key: "c18", title: "Paquete Completo “Mis 18 Años”", base: 9500, fixed: 6600, perGuest: 29,
+        menu: MENU_STD.concat([["Ensalada", "ens", ["Ensalada blanca", "Ensalada rusa", "Ensalada primavera", "Ensalada mixta"]]]),
+        opts: [{ t: "Alquiler de limusina (por 3 horas)", p: 1200 }, { t: "Open bar (personal y barra)", p: 350 }, { t: "Proyector (más video resumen)", p: 250 }, { t: "Cadetes (7 edecanes)", p: 450 }],
+        includes: [
+          { title: "Local y recepción", items: ["Servicio de catering 100% propio (sin tercerizar)", "Salón de recepciones", "Personal de seguridad", "Coordinadora de evento"] },
+          { title: "Decoración", items: ["Entrada iluminada al ingreso del local", "Alfombra roja para ingreso", "Pared principal y mesa de buffet a elección",
+            "Cartel de la cumpleañera, bombé y decoración de techo", "Araña colonial de cristal", "Mesas circulares para familia, sillas Tiffany y arreglos florales para cada mesa", "Cuadro de bienvenida y zona selfie"] },
+          { title: "Sonido y animación", items: ["Equipo de sonido, luces parled y DJ profesional", "Micrófonos inalámbricos", "Maestro de ceremonia y hora loca"] },
+          { title: "Producción audiovisual", items: ["Cobertura total del evento", "1 video musicalizado en Full HD en USB", "Cuadro de firmas, sesión de fotos y fotógrafo para el evento"] },
+          { title: "Buffet y catering", items: ["Presentación de mesa en golden o cristal, con 2 arreglos florales para la mesa de buffet",
+            "Bocaditos personalizados en mesa (6 cake pops, 6 galletas personalizadas, 6 brownies, trufas de chocolate, 6 oreopops bañados con diseño, 6 manzanas de chocolate, 6 lace pops)",
+            "Torta de 2 pisos decorada", "Bocaditos dulces (tartaleta de fresa o durazno, pie de manzana, trufas de chocolate, brownies)",
+            "Bocaditos de reparto (alitas en salsa, petit panes de pollo, tequeños con salsa guacamole, empanadas de pollo o carne)",
+            "Bebidas: brindis de 1 rueda de champagne para todos los asistentes, 1 botella de vino por mesa, 1 jarra de agua mineral y 1 jarra de gaseosa por mesa"] },
+          { title: "Personal y menaje", items: ["2 mozos uniformados", "Menaje completo puesto en mesa (copas, tenedores, cuchillos, servilletas de tela, vasos, cristalería, etc.)"] }] }
     };
 
     Object.values(PKGS).forEach((p) => {            // construye la sección de cada paquete
@@ -1345,6 +1403,62 @@
       pay(total);
       last = { n: q.n, ev, cp: true, q, hasTotal: true, total, waiters: 2, freight, dist: dist.n };
     }
+
+    // Fase 20: Alquiler de Local (tarifa por tipo de día) y Ensayo (solo colegio, fecha y horario)
+    const ALQ = { sab: 3000, par: 2500 };
+    const ALQ_INCLUDES = ["Local de 600 m² ubicado en Av. Ferrocarril cruce con Av. Imperial en Santa Anita", "Decoración total de techo y paredes con iluminación", "Mesa para bocaditos",
+      "Accesorios de mesa principal", "10 mesas circulares para 10 personas", "100 sillas doradas Tiffany", "Entrada iluminada con detalles de acuerdo al evento",
+      "Área de cocina (para servir alimentos)", "Área de bar para las bebidas", "Servicios higiénicos amplios"];
+    $("alq-incl").innerHTML = "<ul>" + ALQ_INCLUDES.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>";
+
+    function alqCalc() {
+      const mode = $("alq-day").value, d = parseD($("date").value);
+      const day = mode === "auto" ? (d ? (d.getDay() === 6 ? "sab" : "par") : null) : mode;
+      const rate = day ? ALQ[day] : null, mt = $("alq-manual").value.trim();
+      const manual = mt === "" ? null : Math.max(0, parseFloat(mt) || 0);
+      return { day, rate, manual, auto: mode === "auto", total: manual !== null ? manual : rate, label: day === "sab" ? "Sábado" : day === "par" ? "Días particulares" : "Por definir" };
+    }
+    const alqGroups = (a) => [{ title: "Datos del servicio", items: [{ name: "Tipo de día: " + a.label, lines: [] }] }, { title: "El alquiler incluye", items: ALQ_INCLUDES.map((t) => ({ name: t, lines: [] })) }];
+    function applyAlq(ev) {
+      if (ev !== "Alquiler de Local") return;
+      const a = alqCalc(), has = a.total !== null;
+      $("s-aday").textContent = a.label + (a.auto && a.day ? " (automático)" : "");
+      $("s-arate").textContent = a.rate !== null ? money(a.rate) : "—";
+      $("s-aman").textContent = a.manual !== null ? money(a.manual) : "Sin ajuste";
+      $("s-total").textContent = has ? money(a.total) : "—";
+      $("s-top-note").textContent = a.day ? "Alquiler de local: " + a.label : "";
+      $("s-mode").textContent = "Alquiler de Local";
+      $("s-note").textContent = has ? "Tarifa oficial según el tipo de día; puedes ajustar el monto manualmente." : "Elige la fecha del evento o el tipo de día para calcular la tarifa.";
+      $("s-move").textContent = "No aplica";
+      $("alq-rate").textContent = a.manual !== null ? "Monto ajustado manualmente: " + money(a.manual) + "." : a.day ? "Tarifa aplicada: " + money(a.rate) + " (" + a.label + (a.auto ? ", detectado por la fecha" : "") + ")." : "Elige la fecha del evento arriba o selecciona el tipo de día.";
+      pay(has ? a.total : null);
+      last = { n: 0, ev: "Alquiler de Local", alq: true, a, dayLabel: a.label, hasTotal: has, total: has ? a.total : 0, waiters: 0, freight: 0, dist: "Santa Anita" };
+    }
+    function collectAlq() {
+      const a = last.a, evD = parseD($("date").value);
+      return { name: $("name").value.trim(), phone: $("phone").value.trim(), ev: "Alquiler de Local", dateTxt: evD ? fmtD(evD) : "Por definir", n: 0, noGuests: true, cellLabel: "TIPO DE DÍA", cellValue: a.label,
+               total: last.total, pp: payPlan(last.total, evD), pkg: "Alquiler de local de 600 m² (Santa Anita)", groups: alqGroups(a) };
+    }
+    const alqState = () => ({ day: $("alq-day").value, manual: $("alq-manual").value });
+    function setAlqState(st) { $("alq-day").value = st.day; $("alq-manual").value = st.manual; calc(); }
+    function resetAlq() { $("alq-day").value = "auto"; $("alq-manual").value = ""; }
+    $("alq-day").addEventListener("change", calc);
+    $("alq-manual").addEventListener("input", calc);
+
+    function applyEns(ev) {
+      if (ev !== "Ensayo") return;
+      $("s-total").textContent = "—";
+      $("s-top-note").textContent = "";
+      $("s-mode").textContent = "Ensayo (sin monto)";
+      $("s-note").textContent = "El ensayo no lleva monto, menú ni invitados. Se guarda en el historial, el calendario y Eventos.";
+      $("s-move").textContent = "No aplica";
+      pay(null);
+      last = { n: 0, ev: "Ensayo", ens: true, hasTotal: false, total: 0, waiters: 0, freight: 0, dist: "Santa Anita" };
+    }
+    const ensTimes = (r) => { const e = r.state && r.state.ens; return e && (e.from || e.to) ? "Horario: " + (e.from || "—") + " a " + (e.to || "—") : "Horario por definir"; };
+    const ensState = () => ({ school: $("ens-school").value.trim(), from: $("ens-from").value, to: $("ens-to").value });
+    function setEnsState(st) { $("ens-school").value = st.school || ""; $("ens-from").value = st.from || ""; $("ens-to").value = st.to || ""; calc(); }
+    function resetEns() { $("ens-school").value = ""; $("ens-from").value = ""; $("ens-to").value = ""; }
 
     // Fase 12: trabajadores, asignaciones y pagos del personal (localStorage)
     try { localStorage.removeItem("dfiesta_auth"); localStorage.removeItem("dfiesta_session"); sessionStorage.removeItem("dfiesta_session"); } catch (e) {}   // limpia restos del antiguo acceso con contraseña
@@ -1512,6 +1626,8 @@
       $("pkg").checked = true;
       resetGrad();
       resetPkgs();
+      resetAlq();
+      resetEns();
       update();
       $("save-msg").textContent = "";
       $("doc-msg").textContent = "";
@@ -1569,7 +1685,7 @@
     function showPop(btn, iso) {
       const evs = readH().filter((r) => r.date === iso && BUSY[r.status]), pop = $("cal-pop");
       pop.innerHTML = '<button type="button" class="pop-x" aria-label="Cerrar">×</button><div class="pop-d">' + esc(fmtD(parseD(iso))) + "</div>" +
-        evs.map((r) => '<div class="pop-ev"><b>' + esc(r.name) + "</b><span>" + esc(r.event || "—") + "</span><span>Tel. " + esc(r.phone || "No indicado") + "</span><em>" +
+        evs.map((r) => '<div class="pop-ev"><b>' + esc(r.name) + "</b><span>" + esc(r.event || "—") + "</span><span>" + (r.event === "Ensayo" ? esc(ensTimes(r)) : "Tel. " + esc(r.phone || "No indicado")) + "</span><em>" +
           (r.status === "confirmado" ? "🔵 Confirmado 50%" : "🟢 Reservado") + "</em></div>").join("") +
         (evs.length > 1 ? '<div class="pop-warn">⚠ Hay más de un evento en esta fecha.</div>' : "");
       pop.dataset.d = iso;
@@ -1651,12 +1767,12 @@
       const name = $("name").value.trim();
       if (!name) { toast("Escribe el nombre del contratante para copiar el resumen."); $("name").focus(); return; }
       calc();
-      if (!last.hasTotal) { toast("Completa los datos de una Boda o de Graduaciones (10 alumnos o más) para copiar el resumen."); return; }
+      if (!last.hasTotal) { toast("Elige un evento con paquete y total calculado para copiar el resumen."); return; }
       const evD = parseD($("date").value), pp = payPlan(last.total, evD);
       const text = "¡Hola " + name + "! Te comparto el resumen de tu cotización en D'Fiesta:\n" +
         "📅 Evento: " + last.ev + "\n" +
         "🗓️ Fecha: " + (evD ? fmtD(evD) : "Por definir") + "\n" +
-        (last.grad ? "👥 Alumnos: " : "👥 Invitados: ") + last.n + "\n" +
+        (last.alq ? "🏛️ Día: " + last.dayLabel : (last.grad ? "👥 Alumnos: " : "👥 Invitados: ") + last.n) + "\n" +
         "💰 Total: " + money(last.total) + "\n" +
         "📌 1er adelanto (reserva de fecha): " + money(pp.p1) + "\n" +
         "📌 2do adelanto (15 días antes): " + money(pp.p2) + "\n" +
@@ -1674,10 +1790,11 @@
       const msg = $("doc-msg"), name = $("name").value.trim();
       if (!name) { msg.textContent = "Escribe el nombre del contratante (al inicio de la página)."; $("name").focus(); return null; }
       calc();
-      if (!last.hasTotal) { msg.textContent = "Completa los datos de una Boda o de Graduaciones (10 alumnos o más) para generar el documento."; return null; }
+      if (!last.hasTotal) { msg.textContent = "Elige un evento con paquete y total calculado para generar el documento."; return null; }
       msg.textContent = "";
       if (last.grad) return collectGrad();
       if (last.cp) return collectPkg();
+      if (last.alq) return collectAlq();
       const c = ctxOf(last.n), groups = [];
       SECTIONS.forEach((sec) => {
         const items = [];
@@ -1708,7 +1825,7 @@
       const body = d.groups.map((g) => '<div class="pdf-h">' + esc(g.title) + "</div>" + g.items.map((i) =>
         '<div class="pdf-item"><span class="pdf-dot"></span><div>' + esc(i.name) + i.lines.map((l) => '<span class="pdf-sub">' + esc(l) + "</span>").join("") + "</div></div>").join("")).join("");
       return '<div class="pdf-doc">' + letterhead("Proforma") +
-        '<div class="pdf-client">' + cell("CONTRATANTE", d.name, 1) + cell("TELÉFONO", d.phone || "No indicado", 1) + cell("TIPO DE EVENTO", d.ev) + cell("FECHA DEL EVENTO", d.dateTxt) + cell(d.nWord === "alumnos" ? "CANTIDAD DE ALUMNOS" : "CANTIDAD DE INVITADOS", d.n) + "</div>" +
+        '<div class="pdf-client">' + cell("CONTRATANTE", d.name, 1) + cell("TELÉFONO", d.phone || "No indicado", 1) + cell("TIPO DE EVENTO", d.ev) + cell("FECHA DEL EVENTO", d.dateTxt) + cell(d.cellLabel || (d.nWord === "alumnos" ? "CANTIDAD DE ALUMNOS" : "CANTIDAD DE INVITADOS"), d.cellValue !== undefined ? d.cellValue : d.n) + "</div>" +
         body +
         '<div class="pdf-h">Condiciones de pago</div><div class="pdf-pay">' +
           "<div><span>1er adelanto: reserva de fecha<small>Se abona el mismo día que se separa la fecha del evento</small></span><b>" + money(d.pp.p1) + "</b></div>" +
@@ -1727,7 +1844,7 @@
         "<p><b>EL PRESTADOR:</b> D’Fiesta - Decoraciones y Buffets, con domicilio en " + esc(ADDRESS) + (coPhone() ? ", teléfono " + esc(coPhone()) : "") + ".</p>" +
         "<p><b>EL CONTRATANTE:</b> " + esc(d.name) + ", teléfono " + esc(d.phone || "No indicado") + ". Fecha del evento: " + esc(d.dateTxt) + ".</p>" +
         '<div class="ct-h">CLÁUSULA 2: OBJETO DEL SERVICIO</div>' +
-        "<p>EL PRESTADOR se obliga a brindar los servicios para el evento de tipo <b>" + esc(d.ev) + "</b>, para <b>" + d.n + "</b> " + (d.nWord || "invitados") + ", bajo la modalidad de <b>" + esc(d.pkg) + "</b>, que comprende:</p>" + objeto +
+        "<p>EL PRESTADOR se obliga a brindar los servicios para el evento de tipo <b>" + esc(d.ev) + "</b>" + (d.noGuests ? "" : ", para <b>" + d.n + "</b> " + (d.nWord || "invitados")) + ", bajo la modalidad de <b>" + esc(d.pkg) + "</b>, que comprende:</p>" + objeto +
         '<div class="ct-h">CLÁUSULA 3: MONTO Y FORMA DE PAGO</div>' +
         "<p>El costo total del servicio es de <b>" + money(d.total) + "</b>. El pago se realiza en tres partes: (1) <b>1er adelanto de reserva de fecha: " + money(d.pp.p1) + "</b>, el mismo día de la reserva; (2) <b>2do adelanto: " + money(d.pp.p2) + "</b>, " + esc(d.pp.d2Txt.toLowerCase()) + ", con lo que se completa el 50% del total; y (3) <b>saldo final: " + money(d.pp.p3) + "</b>, equivalente al 50% restante, el día del evento.</p>" +
         "<p>Los adelantos abonados constituyen seña de reserva y <b>no son reembolsables</b> en caso de cancelación por parte del CONTRATANTE.</p>" +
@@ -1773,7 +1890,7 @@
       if (!d) return;
       const short = (t) => t.split(/[,(]/)[0].trim();
       const text = ["*D’Fiesta - Decoraciones y Buffets*", "*Proforma de " + d.ev + "*", "",
-        "Contratante: " + d.name, "Fecha del evento: " + d.dateTxt, (d.nWord === "alumnos" ? "Alumnos: " : "Invitados: ") + d.n, "", "*Servicios incluidos:*"]
+        "Contratante: " + d.name, "Fecha del evento: " + d.dateTxt, (d.noGuests ? "Tipo de día: " + d.cellValue : (d.nWord === "alumnos" ? "Alumnos: " : "Invitados: ") + d.n), "", "*Servicios incluidos:*"]
         .concat(d.groups.map((g) => "• " + g.title + ": " + g.items.map((i) => short(i.name)).join(", ")))
         .concat(["", "*Costo total: " + money(d.total) + "*", "1er adelanto (reserva de fecha): " + money(d.pp.p1), "2do adelanto (" + d.pp.d2Txt.toLowerCase() + "): " + money(d.pp.p2),
           "3er pago, saldo final (el día del evento): " + money(d.pp.p3), "", "Gracias por confiar en D’Fiesta." + (coPhone() ? " Tel. " + coPhone() : "")]).join("\n");
