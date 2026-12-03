@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cotizador D’Fiesta | Fase 24</title>
+  <title>Cotizador D’Fiesta | Fase 25</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -275,6 +275,17 @@
     .pdf-total .lbl { font-weight: 500; font-size: 14px; letter-spacing: .12em; }
     .pdf-total .amt { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 38px; line-height: 1; color: #6b3f5e; }
     .pdf-note { margin-top: 14px; color: #7b7584; font-size: 11.5px; text-align: center; }
+    .pdf-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    .pdf-table th { padding: 8px 10px; background: #f6f0f4; color: #6b3f5e; font-weight: 500; text-align: left; border-bottom: 1.5px solid #6b3f5e; }
+    .pdf-table td { padding: 7px 10px; border-bottom: 1px solid #e6e2ea; }
+    .pdf-table tr { page-break-inside: avoid; }
+    .pdf-table .c { text-align: center; }
+    .pdf-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; padding: 14px 18px; border: 1px solid #e6e2ea; border-radius: 8px; page-break-inside: avoid; }
+    .pdf-sum .k { display: block; color: #7b7584; font-size: 11px; letter-spacing: .06em; }
+    .pdf-sum .v { display: block; font-weight: 500; font-size: 18px; }
+    .pdf-sum .big .v { color: #6b3f5e; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 26px; line-height: 1; }
+    .st-top { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: 1.75rem; }
+    .st-top .st-h { margin: 0; }
     .ct-title { text-align: center; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: 22px; color: #6b3f5e; margin: 20px 0 8px; }
     .ct-h { font-weight: 500; color: #6b3f5e; margin: 16px 0 2px; page-break-after: avoid; }
     .pdf-doc .ct p { margin: 5px 0; text-align: justify; page-break-inside: avoid; }
@@ -319,7 +330,7 @@
       <div class="top-row">
         <div>
           <h1>Cotizador D’Fiesta</h1>
-          <p class="lead">Herramienta interna de cotización, Fase 24.</p>
+          <p class="lead">Herramienta interna de cotización, Fase 25.</p>
         </div>
         <button type="button" class="btn" id="new-quote">➕ Nueva Cotización</button>
       </div>
@@ -1003,7 +1014,7 @@
     }
 
     function rosterSection(r) {
-      return '<h3 class="st-h">Agregar / Gestionar Alumnos del Evento</h3><div class="st-form">' +
+      return '<div class="st-top"><h3 class="st-h">Agregar / Gestionar Alumnos del Evento</h3><button type="button" class="btn ghost" data-act="st-pdf">📄 Descargar PDF de Alumnos</button></div><div class="st-form">' +
         '<label class="f">Nombre del alumno<input type="text" data-s="name" maxlength="80" autocomplete="off"></label>' +
         '<label class="f">Cubiertos adicionales<input type="number" data-s="covers" min="0" value="0" inputmode="numeric"></label>' +
         '<label class="f">N.º de mesa<input type="text" data-s="table" maxlength="20" autocomplete="off"></label>' +
@@ -1030,6 +1041,7 @@
         if (open) openEv.add(rec.id); else openEv.delete(rec.id);
         return;
       }
+      if (act === "st-pdf") { studentsPDF(rec, b); return; }
       const ex = rec.extra = rec.extra || {}, f = (k) => card.querySelector('[data-s="' + k + '"]');
       ex.roster = ex.roster || [];
       if (act === "st-cancel") { resetStForm(card); return; }
@@ -1059,6 +1071,25 @@
       }
       if (writeH(list)) { card.querySelector(".st-list").innerHTML = rosterListHTML(rec); toast("✅ Lista de alumnos guardada."); }
       else toast("No se pudo guardar la lista de alumnos.");
+    }
+
+    // Fase 25: PDF con la lista de alumnos de un evento de graduación
+    function studentsHTML(rec) {
+      const ex = rec.extra || {}, g = rec.state && rec.state.grad, rs = ex.roster || [], evD = parseD(rec.date);
+      const n = rs.length, pases = n * 5, adic = rs.reduce((a, x) => a + (x.covers || 0), 0);   // 5 invitados incluidos por paquete de alumno
+      const rows = rs.map((x) => "<tr><td>" + esc(x.name) + '</td><td class="c">5</td><td class="c">' + esc(x.covers || 0) + '</td><td class="c">' + esc(x.table || "—") + "</td></tr>").join("");
+      const sum = (k, v, big) => '<div' + (big ? ' class="big"' : "") + '><span class="k">' + k + '</span><span class="v">' + v + "</span></div>";
+      return '<div class="pdf-doc">' + letterhead("Lista de alumnos") +
+        '<div class="pdf-client">' + cell("PROMOCIÓN / COLEGIO", ex.rep || rec.name, 1) + cell("FECHA DEL EVENTO", evD ? fmtD(evD) : "Por definir", 1) +
+          cell("GRADO", g ? g.grade : "—") + cell("ALUMNOS", n) + cell("TOTAL DE ASISTENTES", pases + adic) + "</div>" +
+        '<div class="pdf-h">Alumnos</div><table class="pdf-table"><thead><tr><th>Nombre del Alumno</th><th class="c">Paquete</th><th class="c">Adicionales</th><th class="c">Número de Mesa</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+        '<div class="pdf-sum">' + sum("TOTAL DE ALUMNOS", n) + sum("PASES POR PAQUETE (" + n + " × 5)", pases) + sum("CUBIERTOS ADICIONALES", adic) + sum("TOTAL GENERAL DE ASISTENTES", pases + adic, true) + "</div>" +
+        '<div class="pdf-note">Cada paquete de alumno incluye 5 invitados.</div></div>';
+    }
+    function studentsPDF(rec, btn) {
+      if (!((rec.extra && rec.extra.roster) || []).length) { toast("Primero agrega alumnos a la lista del evento."); return; }
+      const promo = (rec.extra && rec.extra.rep) || rec.name;
+      makePDF(studentsHTML(rec), "Alumnos_DFiesta_" + safeName(promo) + ".pdf", btn);
     }
 
     // Fase 15: respaldo y transferencia de datos (.json con las llaves dfiesta_* de localStorage)
@@ -1903,7 +1934,7 @@
 
     async function makePDF(html, filename, btn) {
       const msg = $("doc-msg");
-      if (typeof html2pdf === "undefined") { msg.textContent = "No se pudo cargar el generador de PDF. Revisa tu conexión e inténtalo de nuevo."; return; }
+      if (typeof html2pdf === "undefined") { msg.textContent = "No se pudo cargar el generador de PDF. Revisa tu conexión e inténtalo de nuevo."; toast("No se pudo cargar el generador de PDF. Revisa tu conexión."); return; }
       const holder = document.createElement("div");
       holder.innerHTML = html;
       btn.disabled = true;
@@ -1914,7 +1945,7 @@
           margin: [14, 14, 18, 14], filename, image: { type: "jpeg", quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak: { mode: ["css", "legacy"], avoid: [".pdf-item", ".pdf-total", ".pdf-client", ".sign"] }
+          pagebreak: { mode: ["css", "legacy"], avoid: [".pdf-item", ".pdf-total", ".pdf-client", ".sign", ".pdf-sum", "tr"] }
         }).from(holder.firstElementChild).toPdf().get("pdf").then((pdf) => {
           const n = pdf.internal.getNumberOfPages(), w = pdf.internal.pageSize.getWidth(), h = pdf.internal.pageSize.getHeight();
           pdf.setFontSize(9);
@@ -1922,8 +1953,10 @@
           for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.text("D'Fiesta - Decoraciones y Buffets   |   Página " + i + " de " + n, w / 2, h - 8, { align: "center" }); }
         }).save();
         msg.textContent = "Descargado: " + filename;
+        toast("📄 PDF generado: " + filename);
       } catch (e) {
         msg.textContent = "No se pudo generar el PDF. Inténtalo de nuevo.";
+        toast("No se pudo generar el PDF. Inténtalo de nuevo.");
       } finally { btn.disabled = false; }
     }
 
