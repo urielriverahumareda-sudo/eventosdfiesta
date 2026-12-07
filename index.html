@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cotizador D’Fiesta | Fase 26</title>
+  <title>Cotizador D’Fiesta | Fase 27</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -343,7 +343,7 @@
       <div class="top-row">
         <div>
           <h1>Cotizador D’Fiesta</h1>
-          <p class="lead">Herramienta interna de cotización, Fase 26.</p>
+          <p class="lead">Herramienta interna de cotización, Fase 27.</p>
         </div>
         <button type="button" class="btn" id="new-quote">➕ Nueva Cotización</button>
       </div>
@@ -1087,19 +1087,11 @@
     }
 
     // Fase 25: PDF con la lista de alumnos de un evento de graduación
-    function studentsHTML(rec) {
+    function studentsHTML(rec) {                    // hoja interna: título simple y una sola tabla de 4 columnas
       const ex = rec.extra || {}, rs = ex.roster || [], evD = parseD(rec.date), promo = ex.rep || rec.name;
-      const n = rs.length, pases = n * 5, adic = rs.reduce((a, x) => a + (x.covers || 0), 0);   // 5 invitados incluidos por paquete de alumno
       const rows = rs.map((x) => "<tr><td>" + esc(x.name) + '</td><td class="c">5</td><td class="c">' + esc(x.covers || 0) + '</td><td class="c">' + esc(x.table || "—") + "</td></tr>").join("");
-      const byTable = {};                                // personas por mesa = alumnos x 5 + cubiertos adicionales
-      rs.forEach((x) => { const k = String(x.table || "").trim() || "Sin mesa", t = byTable[k] || (byTable[k] = { a: 0, p: 0 }); t.a++; t.p += 5 + (x.covers || 0); });
-      const mesas = Object.keys(byTable).sort((a, b) => a === "Sin mesa" ? 1 : b === "Sin mesa" ? -1 : a.localeCompare(b, "es", { numeric: true }));
-      const mrows = mesas.map((k) => "<tr><td>" + esc(k) + '</td><td class="c">' + byTable[k].a + '</td><td class="c"><b>' + byTable[k].p + "</b></td></tr>").join("");
-      const line = (k, v, cls) => '<div class="al-line' + (cls ? " " + cls : "") + '"><span>' + k + "</span><b>" + v + "</b></div>";
       return '<div class="al-doc"><div class="al-title">' + esc(promo) + "<br>" + esc(evD ? fmtD(evD) : "Fecha por definir") + "</div>" +
-        '<table class="al-table"><thead><tr><th style="width:46%">Alumno</th><th class="c">Paquete</th><th class="c">Adicionales</th><th class="c">Mesa</th></tr></thead><tbody>' + rows + "</tbody></table>" +
-        '<div class="al-h">Personas por mesa</div><table class="al-table"><thead><tr><th>Mesa</th><th class="c">Alumnos</th><th class="c">Personas</th></tr></thead><tbody>' + mrows + "</tbody></table>" +
-        '<div class="al-sum">' + line("Total de alumnos", n) + line("Pases por paquete (" + n + " × 5)", pases) + line("Cubiertos adicionales", adic) + line("TOTAL DE PERSONAS", pases + adic, "total") + "</div></div>";
+        '<table class="al-table"><thead><tr><th style="width:44%">Nombre del alumno</th><th class="c">Paquete</th><th class="c">Adicionales</th><th class="c">Número de mesa</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
     }
     function studentsPDF(rec, btn) {
       if (!((rec.extra && rec.extra.roster) || []).length) { toast("Primero agrega alumnos a la lista del evento."); return; }
